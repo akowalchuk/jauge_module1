@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>La Grande Jauge – Module 1</title>
+<meta name="claude:search" content="A hyperbaroque classroom math game in French for an interactive touch board. A gauge drains on a timer, faster each minute, while students run up to answer Module 1 questions on multiplication, decimals, place value, perimeter and area; right answers boost the gauge. A slot-machine clock counts how long the class holds out against its record, with gilded frames, crimson velvet and loud synthesized sound effects.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:linear-gradient(160deg,#7a5410 0%,#f6dc84 22%,#b8862a 45%,#fff0b3 62%,#a9791f 80%,#6e4a0c 100%);--ink:#2b1408;--wine:#7a1027;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#1c0208;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:'Playfair Display',Georgia,serif;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;overflow:clip;background:radial-gradient(ellipse at 50% 38%,#8c1530 0%,#5a0a1c 48%,#240209 100%)}
+#stage::before{content:"";position:absolute;inset:0;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23f3d27a' stroke-width='2.5'%3E%3Cpath d='M70 12C90 32 90 50 70 70C50 50 50 32 70 12Z M70 128C90 108 90 90 70 70C50 90 50 108 70 128Z M12 70C32 50 50 50 70 70C50 90 32 90 12 70Z M128 70C108 50 90 50 70 70C90 90 108 90 128 70Z'/%3E%3Ccircle cx='70' cy='70' r='7'/%3E%3Ccircle cx='0' cy='0' r='12'/%3E%3Ccircle cx='140' cy='0' r='12'/%3E%3Ccircle cx='0' cy='140' r='12'/%3E%3Ccircle cx='140' cy='140' r='12'/%3E%3C/g%3E%3C/svg%3E")}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 40px rgba(0,0,0,.55);transition:box-shadow .4s}
+#stage.low::after{animation:alarm 1.1s infinite}
+#stage.crit::after{animation:alarm .55s infinite}
+@keyframes alarm{50%{box-shadow:inset 0 0 220px 90px rgba(255,20,50,.55)}}
+.gt{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #2a030c)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<style>
+#gauge{position:absolute;left:34px;top:26px;width:236px;height:1028px}
+#gauge .crown{position:absolute;left:18px;top:0;width:200px;height:118px}
+#gauge .tube{position:absolute;left:28px;right:28px;top:110px;bottom:78px;border-radius:96px;background:var(--gold);padding:11px;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+#gauge .glass{position:relative;width:100%;height:100%;border-radius:86px;overflow:hidden;background:linear-gradient(90deg,#1e0309,#46091a 50%,#1e0309)}
+#gauge .glass::after{content:"";position:absolute;left:22%;top:4%;width:14%;height:92%;border-radius:20px;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.05));pointer-events:none}
+#liq{position:absolute;left:0;right:0;bottom:0;height:100%;overflow:hidden;background:linear-gradient(90deg,#a9760c,#ffd95a 38%,#fff3c0 52%,#e0aa24 72%,#8a6514);border-top:6px solid #fff7c8;transition:background .5s}
+#stage.mid #liq{background:linear-gradient(90deg,#a84c0a,#ff9f2e 40%,#ffd9a0 52%,#e07a18 72%,#8a3d0a);border-top-color:#ffe2b8}
+#stage.low #liq,#stage.crit #liq{background:linear-gradient(90deg,#8a0a1e,#ff3355 40%,#ffb0bf 52%,#e0213f 72%,#7a0518);border-top-color:#ffd0d8}
+#liq i{position:absolute;bottom:-30px;border-radius:50%;background:rgba(255,255,255,.55);animation:bub 4s linear infinite}
+@keyframes bub{to{transform:translateY(-900px)}}
+#gauge .ticks{position:absolute;inset:0;pointer-events:none}
+#gauge .ticks b{position:absolute;left:0;width:34px;height:4px;background:#f3d27a;opacity:.75;border-radius:2px}
+#gauge .base{position:absolute;left:0;right:0;bottom:0;height:92px;border-radius:40px 40px 14px 14px;background:var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+#gauge .base::after{content:"";position:absolute;left:22px;right:22px;top:20px;height:10px;border-radius:5px;background:rgba(80,50,8,.45)}
+#plus{position:absolute;left:150px;font:900 72px 'Cinzel',Georgia,serif;pointer-events:none;opacity:0}
+</style>
+<div id="gauge">
+  <svg class="crown" viewBox="0 0 200 118" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5410"/><stop offset=".3" stop-color="#f6dc84"/><stop offset=".55" stop-color="#b8862a"/><stop offset=".75" stop-color="#fff0b3"/><stop offset="1" stop-color="#7a5410"/></linearGradient></defs>
+    <path d="M18 108 L8 34 L52 70 L100 12 L148 70 L192 34 L182 108 Z" fill="url(#gg)" stroke="#5a3c0a" stroke-width="3"/>
+    <circle cx="8" cy="30" r="10" fill="url(#gg)"/><circle cx="100" cy="10" r="11" fill="url(#gg)"/><circle cx="192" cy="30" r="10" fill="url(#gg)"/>
+    <circle cx="100" cy="78" r="13" fill="#c4102e" stroke="#fff0b3" stroke-width="3"/><circle cx="52" cy="88" r="8" fill="#1f5fb0" stroke="#fff0b3" stroke-width="2"/><circle cx="148" cy="88" r="8" fill="#1f8a3a" stroke="#fff0b3" stroke-width="2"/>
+  </svg>
+  <div class="tube"><div class="glass"><div id="liq"></div><div class="ticks"></div></div></div>
+  <div class="base"></div>
+  <div id="plus" class="gt">+</div>
+</div>
+
+<style>
+.pl{position:absolute;background:var(--gold);padding:9px;border-radius:22px;box-shadow:0 12px 24px rgba(0,0,0,.55)}
+.pl>div{height:100%;border-radius:15px;background:linear-gradient(#64102a,#360411);box-shadow:inset 0 0 0 3px rgba(243,210,122,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f7dc85}
+.pl .lb{font:900 25px 'Cinzel',Georgia,serif}
+.pl .vl{font:900 66px/1 'Playfair Display',Georgia,serif;color:#fff1c2;margin-top:4px}
+.ic{position:absolute;width:84px;height:84px;border-radius:50%;border:none;background:var(--gold);padding:7px;box-shadow:0 7px 0 #5a3c0a,0 12px 20px rgba(0,0,0,.5)}
+.ic span{display:flex;width:100%;height:100%;border-radius:50%;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#8c1734,#3a0512)}
+.ic svg{width:44px;height:44px;fill:#f7dc85}
+.ic:active{transform:translateY(5px);box-shadow:0 2px 0 #5a3c0a}
+</style>
+<div class="pl" style="left:300px;top:40px;width:250px;height:190px"><div><div class="lb">Bonnes<br>réponses</div><div class="vl" id="okEl">0</div></div></div>
+<div class="pl" style="left:566px;top:40px;width:172px;height:190px"><div><div class="lb">Vitesse</div><div class="vl" id="spdEl">1</div></div></div>
+<div class="pl" style="left:1422px;top:40px;width:300px;height:190px"><div><div class="lb">Record</div><div class="vl" id="recEl" style="font-size:52px">0 s</div></div></div>
+<button class="ic" id="bSound" style="left:1748px;top:34px" aria-label="Son"><span><svg viewBox="0 0 24 24"><path id="spk" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></span></button>
+<button class="ic" id="bPause" style="left:1748px;top:142px" aria-label="Pause"><span><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></span></button>
+
+<style>
+#slot{position:absolute;left:760px;top:12px;width:640px;height:238px}
+#slot .cab{position:absolute;inset:0;border-radius:150px 150px 28px 28px/86px 86px 28px 28px;background:var(--gold);box-shadow:0 16px 34px rgba(0,0,0,.6)}
+#slot .inr{position:absolute;inset:15px;border-radius:136px 136px 18px 18px/74px 74px 18px 18px;background:radial-gradient(ellipse at 50% 0%,#a81a3a,#4c0716 75%)}
+#slot .rib{position:absolute;left:0;right:0;top:30px;text-align:center;font:900 30px 'Cinzel',Georgia,serif;color:#f7dc85;letter-spacing:.12em}
+#slot .reels{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
+.reel{position:relative;width:106px;height:150px;overflow:hidden;border-radius:12px;background:linear-gradient(#bda574,#fffaf0 24%,#fffef9 50%,#fffaf0 76%,#bda574)}
+.reel::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 5px #7a5410,inset 0 14px 16px rgba(0,0,0,.35),inset 0 -14px 16px rgba(0,0,0,.35);pointer-events:none}
+.strip b{display:block;height:150px;line-height:150px;text-align:center;font:900 112px 'Playfair Display',Georgia,serif;color:var(--ink)}
+.colon{display:flex;flex-direction:column;gap:30px}.colon i{width:20px;height:20px;border-radius:50%;background:var(--gold)}
+#bulbs i{position:absolute;width:17px;height:17px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff3b0;box-shadow:0 0 12px 4px #ffd75e;animation:blink 1s steps(1) infinite}
+#bulbs i:nth-child(even){animation-delay:.5s}
+#slot.jack #bulbs i{animation-duration:.16s}
+#slot.jack .inr{animation:jack .3s infinite alternate}
+@keyframes jack{to{background:radial-gradient(ellipse at 50% 0%,#ffcf3a,#a8140f 75%)}}
+@keyframes blink{50%{background:#6e3410;box-shadow:none}}
+#lever{position:absolute;left:648px;top:40px;width:40px;height:150px;transform-origin:50% 100%}
+#lever::before{content:"";position:absolute;left:13px;top:30px;width:14px;height:120px;border-radius:7px;background:var(--gold)}
+#lever::after{content:"";position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fa0,#c4102e 55%,#5a0412)}
+#lever.pull{animation:pull .7s}
+@keyframes pull{40%{transform:scaleY(-.55)}100%{transform:none}}
+</style>
+<div id="slot">
+  <div class="cab"></div><div class="inr"></div><div id="bulbs"></div>
+  <div class="rib">Temps</div>
+  <div class="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="colon"><i></i><i></i></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+  <div id="lever"></div>
+</div>
+
+<style>
+#card{position:absolute;left:300px;top:262px;width:1588px;height:374px;border-radius:30px;background:var(--gold);padding:13px;box-shadow:0 18px 36px rgba(0,0,0,.55)}
+#card .iv{position:relative;width:100%;height:100%;border-radius:19px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fffdf6,#fbefd2 70%,#efd9a8);box-shadow:inset 0 0 0 3px #b8862a,inset 0 0 0 10px #fff8e4,inset 0 0 0 13px #c99a3a}
+#card .orn{position:absolute;width:110px;height:110px;pointer-events:none}
+#cin{position:absolute;inset:30px 92px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;--f:1}
+#ins{font:italic 600 calc(46px*var(--f))/1.15 'Playfair Display',Georgia,serif;color:var(--wine)}
+#pro{font:800 calc(var(--ps)*var(--f))/1.12 'Playfair Display',Georgia,serif;color:var(--ink)}
+#lines{display:flex;flex-direction:column;gap:6px;font:700 calc(62px*var(--f))/1.15 'Playfair Display',Georgia,serif}
+.slot{display:inline-block;min-width:1.7em;padding:0 .18em;border-bottom:.09em solid #b8862a;color:var(--wine);text-align:center;border-radius:.12em .12em 0 0}
+.slot.act{background:rgba(255,206,64,.38);border-bottom-color:#d4141f}
+.slot.good{color:#1d6b2a;border-bottom-color:#2e8b3a}
+.slot.bad{color:#c4102e;text-decoration:line-through}
+#rev{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 70px;text-align:center;background:#fffaf0;z-index:3}
+#rev.on{display:flex}
+#rev .rh{font:900 48px 'Cinzel',Georgia,serif;color:#9b1230}
+#rev .ra{font:800 var(--rs,96px)/1.15 'Playfair Display',Georgia,serif;color:#1d5a26}
+#card.win{animation:win .6s}
+@keyframes win{35%{transform:scale(1.025);box-shadow:0 0 80px 26px #ffd75e}}
+#card.lose{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-24px)}40%{transform:translateX(18px)}60%{transform:translateX(-12px)}80%{transform:translateX(6px)}}
+#praise{position:absolute;left:300px;width:1588px;top:330px;text-align:center;font:900 150px 'Cinzel Decorative',Georgia,serif;pointer-events:none;opacity:0;z-index:12}
+</style>
+<div id="card"><div class="iv">
+  <svg class="orn" style="left:8px;top:8px" viewBox="0 0 100 100"><use href="#scroll"/></svg>
+  <svg class="orn" style="right:8px;top:8px;transform:scaleX(-1)" viewBox="0 0 100 100"><use href="#scroll"/></svg>
+  <svg class="orn" style="left:8px;bottom:8px;transform:scaleY(-1)" viewBox="0 0 100 100"><use href="#scroll"/></svg>
+  <svg class="orn" style="right:8px;bottom:8px;transform:scale(-1,-1)" viewBox="0 0 100 100"><use href="#scroll"/></svg>
+  <div id="cin"><div id="ins"></div><div id="pro"></div><div id="lines"></div></div>
+  <div id="rev"></div>
+</div></div>
+<div id="praise" class="gt"></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6516"/><stop offset=".4" stop-color="#f6dc84"/><stop offset="1" stop-color="#a9791f"/></linearGradient>
+<g id="scroll" fill="none" stroke="url(#sg)" stroke-width="6" stroke-linecap="round"><path d="M10 90C10 42 42 10 90 10"/><path d="M10 90C14 62 26 50 44 46C58 43 66 54 59 62C53 68 44 64 46 56"/><path d="M90 10C62 14 50 26 46 44"/><circle cx="24" cy="24" r="6" fill="url(#sg)" stroke="none"/></g></defs></svg>
+
+<style>
+#zone{position:absolute;left:300px;top:664px;width:1588px;height:396px}
+.btn{position:relative;border:none;border-radius:24px;background:var(--gold);padding:8px;color:var(--ink);box-shadow:0 9px 0 #5a3c0a,0 16px 24px rgba(0,0,0,.5)}
+.btn>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:17px;padding:6px 18px;text-align:center;background:linear-gradient(#fffef8,#f4e2b8);font-weight:800;line-height:1.15;overflow:hidden}
+.btn:active{transform:translateY(7px);box-shadow:0 2px 0 #5a3c0a,0 6px 12px rgba(0,0,0,.5)}
+.btn.good>span{background:linear-gradient(#efffe0,#a9ec86)}
+.btn.bad>span{background:linear-gradient(#ffe3e3,#f08a8a)}
+.btn.dim{opacity:.45}
+.disp{position:absolute;left:0;top:0;width:640px;height:282px;border-radius:24px;background:var(--gold);padding:10px;box-shadow:0 14px 26px rgba(0,0,0,.55)}
+.disp>div{height:100%;border-radius:16px;background:linear-gradient(#fffef8,#f4e2b8);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dl{font:italic 600 38px 'Playfair Display',Georgia,serif;color:var(--wine);min-height:46px}
+.dv{font:900 128px/1.1 'Playfair Display',Georgia,serif;color:var(--ink);white-space:nowrap}
+.dv .u{font-size:72px;color:var(--wine);margin-left:14px}
+.dv .car{display:inline-block;width:8px;height:110px;margin-left:6px;vertical-align:-8px;background:#c4102e;animation:blink 1s steps(1) infinite}
+.keys{position:absolute;left:684px;top:0;width:904px;height:396px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:16px}
+.keys .btn>span{font-size:64px;line-height:1;padding:0}
+.keys .okk{grid-column:4;grid-row:1/5}
+.keys .okk>span{font:900 84px 'Cinzel',Georgia,serif;background:linear-gradient(#f2ffe6,#b4ec92)}
+.pass{position:absolute;left:0;bottom:0;width:420px;height:92px;border:none;border-radius:20px;background:var(--gold);padding:7px;box-shadow:0 8px 0 #5a3c0a,0 14px 22px rgba(0,0,0,.5)}
+.pass>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:14px;background:linear-gradient(#7d1430,#3e0513);color:#f7dc85;font:900 40px 'Cinzel',Georgia,serif}
+.pass:active{transform:translateY(6px);box-shadow:0 2px 0 #5a3c0a}
+.keys~.pass,.disp~.pass{width:640px}
+.ch{position:absolute;left:0;top:0;width:100%;height:280px;display:grid;gap:20px}
+.ch.n4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.ch.n3{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.ch.n2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.ord{position:absolute;left:0;top:0;width:100%;display:flex;gap:20px;justify-content:center;align-items:center}
+.ord.sl{height:136px}.ord.tl{top:160px;height:130px}
+.oslot{width:310px;height:126px;border-radius:20px;border:6px dashed #e9c766;display:flex;align-items:center;justify-content:center;font:800 72px 'Playfair Display',Georgia,serif;color:#fff3c4;background:rgba(0,0,0,.25)}
+.oslot.f{border-style:solid;background:linear-gradient(#fffef8,#f4e2b8);color:var(--ink)}
+.oend{font:900 34px/1.1 'Cinzel',Georgia,serif;color:#f3d27a;width:160px;text-align:center}
+.ord.tl .btn{width:310px;height:122px}.ord.tl .btn>span{font-size:72px}
+.ord.tl .btn.used{visibility:hidden}
+</style>
+<div id="zone"></div>
+
+<style>
+.ov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;background:radial-gradient(ellipse at center,rgba(110,12,36,.975),rgba(22,2,7,.99))}
+.ov.on{display:flex}
+.ov h1{font:900 150px/1 'Cinzel Decorative',Georgia,serif}
+.ov h2{font:900 104px/1.05 'Cinzel Decorative',Georgia,serif}
+.ov .sub{font:900 44px 'Cinzel',Georgia,serif;color:#f3d27a}
+.ov p{font:700 42px/1.35 'Playfair Display',Georgia,serif;color:#fff1d6}
+.ov .big{font:900 150px/1 'Playfair Display',Georgia,serif}
+.row{display:flex;gap:30px;justify-content:center}
+.mbtn{border:none;border-radius:28px;background:var(--gold);padding:10px;box-shadow:0 10px 0 #5a3c0a,0 18px 30px rgba(0,0,0,.6)}
+.mbtn>span{display:flex;align-items:center;justify-content:center;border-radius:20px;height:100%;padding:0 54px;background:linear-gradient(#7d1430,#3e0513);color:#f7dc85;font:900 54px 'Cinzel',Georgia,serif}
+.mbtn.hero>span{font-size:84px;padding:0 90px}
+.mbtn:active{transform:translateY(8px);box-shadow:0 2px 0 #5a3c0a}
+.link{background:none;border:none;color:#e9c766;font:700 30px 'Playfair Display',Georgia,serif;text-decoration:underline}
+#cnt{position:absolute;inset:0;z-index:18;display:none;align-items:center;justify-content:center;pointer-events:none}
+#cnt.on{display:flex}
+#cnt b{font:900 360px 'Cinzel Decorative',Georgia,serif;animation:pop .8s ease-out}
+@keyframes pop{0%{transform:scale(2.4);opacity:0}30%{opacity:1}100%{transform:scale(1)}}
+#banner{position:absolute;left:0;right:0;top:300px;z-index:15;text-align:center;pointer-events:none;opacity:0}
+#banner .b1{font:900 130px/1.05 'Cinzel Decorative',Georgia,serif}
+#banner .b2{font:900 64px 'Cinzel',Georgia,serif;color:#fff1c2;text-shadow:0 4px 0 #2a030c}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:14}
+#fx i{position:absolute;width:22px;height:22px;border-radius:4px;background:var(--gold)}
+</style>
+<div id="fx"></div>
+<div id="banner"><div class="b1 gt"></div><div class="b2"></div></div>
+<div id="cnt"><b class="gt"></b></div>
+
+<div class="ov on" id="menu">
+  <h1 class="gt">La Grande Jauge</h1>
+  <div class="sub">Mathématiques · Module 1</div>
+  <p>La jauge descend toute seule, de plus en plus vite.<br>Chaque bonne réponse la fait remonter.<br>Tenez le plus longtemps possible !</p>
+  <div class="sub" id="menuRec"></div>
+  <div class="row"><button class="mbtn hero" id="bPlay" style="height:170px"><span>Jouer</span></button></div>
+  <div class="row"><button class="mbtn" id="bFull" style="height:100px"><span style="font-size:38px">Plein écran</span></button><button class="link" id="bClear">Effacer le record</button></div>
+  <div class="row" id="clearAsk" style="display:none"><span class="sub" style="font-size:34px">Effacer le record ?</span><button class="mbtn" id="bClearYes" style="height:86px"><span style="font-size:34px">Oui</span></button><button class="mbtn" id="bClearNo" style="height:86px"><span style="font-size:34px">Non</span></button></div>
+</div>
+<div class="ov" id="pauseOv">
+  <h1 class="gt">Pause</h1>
+  <div class="row"><button class="mbtn hero" id="bResume" style="height:160px"><span>Continuer</span></button></div>
+  <div class="row"><button class="mbtn" id="bQuit" style="height:100px"><span>Menu</span></button></div>
+</div>
+<div class="ov" id="overOv">
+  <h2 class="gt">La jauge est vide !</h2>
+  <div class="sub">Vous avez tenu</div>
+  <div class="big gt" id="ovTime"></div>
+  <div class="sub" id="ovRec" style="font-size:56px"></div>
+  <p id="ovOk"></p>
+  <div class="row"><button class="mbtn hero" id="bAgain" style="height:160px"><span>Rejouer</span></button><button class="mbtn" id="bMenu" style="height:160px"><span>Menu</span></button></div>
+</div>
+</div>
+
+<script>window.CARDS=[{"p":"2 × 6 =","s":[{"t":"n","a":"12"}]},{"p":"5 × 4 =","s":[{"t":"n","a":"20"}]},{"p":"3 × 8 =","s":[{"t":"n","a":"24"}]},{"p":"7 × 2 =","s":[{"t":"n","a":"14"}]},{"p":"4 × 7 =","s":[{"t":"n","a":"28"}]},{"p":"6 × 5 =","s":[{"t":"n","a":"30"}]},{"p":"9 × 3 =","s":[{"t":"n","a":"27"}]},{"p":"8 × 4 =","s":[{"t":"n","a":"32"}]},{"i":"Écris chaque multiplication en mots.","p":"3 × 5","s":[{"t":"c","o":["trois groupes de cinq","trois plus cinq","cinq groupes de cinq","trois groupes de trois"]}]},{"i":"Écris chaque multiplication en mots.","p":"6 × 2","s":[{"t":"c","o":["six groupes de deux","six plus deux","deux groupes de deux","six groupes de six"]}]},{"i":"Écris chaque multiplication en mots.","p":"4 × 9","s":[{"t":"c","o":["quatre groupes de neuf","quatre plus neuf","neuf groupes de neuf","quatre groupes de quatre"]}]},{"p":"Dessine 3 groupes de 4. Combien en tout ?","s":[{"t":"n","a":"12"}]},{"p":"Dessine 4 rangées de 5. Combien en tout ?","s":[{"t":"n","a":"20"}]},{"i":"Calcule.","p":"5 × 6 =","s":[{"t":"n","a":"30"}]},{"i":"Calcule.","p":"3 × 9 =","s":[{"t":"n","a":"27"}]},{"i":"Calcule.","p":"7 × 4 =","s":[{"t":"n","a":"28"}]},{"i":"Calcule.","p":"8 × 5 =","s":[{"t":"n","a":"40"}]},{"p":"6 × 3 et 3 × 6 donnent la même réponse. Dessine les deux et explique pourquoi.","s":[{"t":"c","o":["6 groupes de 3 ou 3 groupes de 6 : c'est toujours 18 objets, placés autrement.","Parce que 6 + 3 et 3 + 6 donnent 9.","Parce que 6 et 3 sont deux nombres pairs.","Ce n'est pas vrai : 6 × 3 donne plus que 3 × 6."]}]},{"p":"Un sac contient 7 billes. Combien de billes dans 5 sacs ?","s":[{"t":"n","a":"35"}]},{"p":"3 × 7","s":[{"t":"n","a":"21"}]},{"p":"7 × 3","s":[{"t":"n","a":"21"}]},{"p":"4 × 8","s":[{"t":"n","a":"32"}]},{"p":"6 × 5","s":[{"t":"n","a":"30"}]},{"p":"Écris 5 × 4 en mots.","s":[{"t":"c","o":["cinq groupes de quatre","cinq plus quatre","quatre groupes de quatre","cinq groupes de cinq"]}]},{"p":"3 × 6 =","s":[{"t":"n","a":"18"}]},{"p":"4 × 8 =","s":[{"t":"n","a":"32"}]},{"p":"7 × 5 =","s":[{"t":"n","a":"35"}]},{"p":"2 × 9 =","s":[{"t":"n","a":"18"}]},{"p":"6 × 6 =","s":[{"t":"n","a":"36"}]},{"p":"8 × 2 =","s":[{"t":"n","a":"16"}]},{"p":"5 × 5 =","s":[{"t":"n","a":"25"}]},{"p":"9 × 4 =","s":[{"t":"n","a":"36"}]},{"i":"Calcule les deux.","p":"3 × 8 et 8 × 3","s":[{"t":"n","a":"24","l":"3 × 8 ="},{"t":"n","a":"24","l":"8 × 3 ="}]},{"i":"Calcule les deux.","p":"5 × 7 et 7 × 5","s":[{"t":"n","a":"35","l":"5 × 7 ="},{"t":"n","a":"35","l":"7 × 5 ="}]},{"i":"Complète.","p":"6 × 4 = 4 × ___","s":[{"t":"n","a":"6"}]},{"i":"Complète.","p":"9 × 2 = ___ × 9","s":[{"t":"n","a":"2"}]},{"i":"Calcule.","p":"7 × 1 =","s":[{"t":"n","a":"7"}]},{"i":"Calcule.","p":"1 × 12 =","s":[{"t":"n","a":"12"}]},{"i":"Calcule.","p":"5 × 0 =","s":[{"t":"n","a":"0"}]},{"i":"Calcule.","p":"0 × 9 =","s":[{"t":"n","a":"0"}]},{"p":"Dessine 2 rangées de 6, puis 6 rangées de 2. Combien en tout chaque fois ?","s":[{"t":"n","a":"12","l":"2 rangées de 6 :"},{"t":"n","a":"12","l":"6 rangées de 2 :"}]},{"p":"Vrai ou faux : 4 × 9 et 9 × 4 donnent la même réponse. Explique.","s":[{"t":"c","o":["Vrai : c'est le même dessin tourné, 36 dans les deux cas.","Faux : 9 × 4 donne plus, car le 9 est en premier.","Vrai : 4 + 9 et 9 + 4 donnent 13.","Faux : 4 × 9 donne 36, mais 9 × 4 donne 49."]}]},{"p":"6 × 4","s":[{"t":"n","a":"24"}]},{"p":"4 × 6","s":[{"t":"n","a":"24"}]},{"p":"8 × 1","s":[{"t":"n","a":"8"}]},{"p":"7 × 0","s":[{"t":"n","a":"0"}]},{"p":"5 × 3 = 3 × ___","s":[{"t":"n","a":"5"}]},{"p":"6 × 8 =","s":[{"t":"n","a":"48"}]},{"p":"3 × 9 =","s":[{"t":"n","a":"27"}]},{"p":"5 × 6 =","s":[{"t":"n","a":"30"}]},{"p":"7 × 7 =","s":[{"t":"n","a":"49"}]},{"p":"5 × 1","s":[{"t":"n","a":"5"}]},{"p":"6 × 0","s":[{"t":"n","a":"0"}]},{"p":"3 × 7 et 7 × 3","s":[{"t":"n","a":"21","l":"3 × 7 ="},{"t":"n","a":"21","l":"7 × 3 ="}]},{"p":"2 × 8","s":[{"t":"n","a":"16"}]},{"i":"Que vaut ce chiffre ?","p":"le 4 dans 3 487","s":[{"t":"n","a":"400"}]},{"i":"Que vaut ce chiffre ?","p":"le 7 dans 2 714","s":[{"t":"n","a":"700"}]},{"i":"Que vaut ce chiffre ?","p":"le 5 dans 0,58","s":[{"t":"n","a":"0,5"}]},{"i":"Que vaut ce chiffre ?","p":"le 9 dans 1,09","s":[{"t":"n","a":"0,09"}]},{"i":"Écris en chiffres.","p":"trois unités et six dixièmes","s":[{"t":"n","a":"3,6"}]},{"i":"Écris en chiffres.","p":"deux dixièmes","s":[{"t":"n","a":"0,2"}]},{"i":"Écris en chiffres.","p":"quarante-cinq centièmes","s":[{"t":"n","a":"0,45"}]},{"i":"Écris en mots.","p":"0,7","s":[{"t":"c","o":["sept dixièmes","sept centièmes","sept millièmes","sept unités"]}]},{"i":"Écris en mots.","p":"2,03","s":[{"t":"c","o":["deux unités et trois centièmes","deux unités et trois dixièmes","deux cent trois","vingt-trois centièmes"]}]},{"i":"Quel nombre est le plus grand ?","p":"0,6 ou 0,52","s":[{"t":"x","o":["0,6","0,52","Ils sont égaux"],"a":0}]},{"i":"Quel nombre est le plus grand ?","p":"1,4 ou 1,39","s":[{"t":"x","o":["1,4","1,39","Ils sont égaux"],"a":0}]},{"p":"Place ces nombres du plus petit au plus grand : 0,8 ; 0,08 ; 0,88","s":[{"t":"o","v":["0,8","0,08","0,88"],"a":["0,08","0,8","0,88"],"d":false}]},{"p":"Dans 4 826, que vaut le 8 ?","s":[{"t":"n","a":"800"}]},{"p":"Dans 0,37, que vaut le 3 ?","s":[{"t":"n","a":"0,3"}]},{"p":"Écris en chiffres : cinq dixièmes","s":[{"t":"n","a":"0,5"}]},{"p":"0,7 ou 0,65 ?","s":[{"t":"x","o":["0,7","0,65","Ils sont égaux"],"a":0}]},{"p":"Écris 2,4 en mots.","s":[{"t":"c","o":["deux unités et quatre dixièmes","deux unités et quatre centièmes","quatre unités et deux dixièmes","vingt-quatre"]}]},{"p":"6 × 7 =","s":[{"t":"n","a":"42"}]},{"p":"5 × 8 =","s":[{"t":"n","a":"40"}]},{"p":"3 × 7 =","s":[{"t":"n","a":"21"}]},{"p":"8 × 8 =","s":[{"t":"n","a":"64"}]},{"p":"Dans 2 547, que vaut le 5 ?","s":[{"t":"n","a":"500"}]},{"p":"Dans 0,38, que vaut le 8 ?","s":[{"t":"n","a":"0,08"}]},{"p":"Écris : six dixièmes","s":[{"t":"n","a":"0,6"}]},{"p":"0,5 ou 0,45 ?","s":[{"t":"x","o":["0,5","0,45","Ils sont égaux"],"a":0}]},{"i":"Multiplie par 10.","p":"4,2","s":[{"t":"n","a":"42"}]},{"i":"Multiplie par 10.","p":"0,7","s":[{"t":"n","a":"7"}]},{"i":"Multiplie par 10.","p":"35","s":[{"t":"n","a":"350"}]},{"i":"Multiplie par 10.","p":"0,06","s":[{"t":"n","a":"0,6"}]},{"i":"Multiplie par 100.","p":"3,5","s":[{"t":"n","a":"350"}]},{"i":"Multiplie par 100.","p":"0,8","s":[{"t":"n","a":"80"}]},{"i":"Multiplie par 100.","p":"2,47","s":[{"t":"n","a":"247"}]},{"i":"Divise par 10.","p":"60","s":[{"t":"n","a":"6"}]},{"i":"Divise par 10.","p":"4,5","s":[{"t":"n","a":"0,45"}]},{"i":"Divise par 10.","p":"8","s":[{"t":"n","a":"0,8"}]},{"i":"Divise par 100.","p":"700","s":[{"t":"n","a":"7"}]},{"i":"Divise par 100.","p":"25","s":[{"t":"n","a":"0,25"}]},{"p":"Un paquet de 10 crayons coûte 4,50 $. Combien coûte un crayon ?","s":[{"t":"n","a":"0,45","u":"$"}]},{"p":"5,3 × 10","s":[{"t":"n","a":"53"}]},{"p":"0,8 × 100","s":[{"t":"n","a":"80"}]},{"p":"70 ÷ 10","s":[{"t":"n","a":"7"}]},{"p":"9 ÷ 100","s":[{"t":"n","a":"0,09"}]},{"p":"2,5 × 100","s":[{"t":"n","a":"250"}]},{"p":"7 × 8 =","s":[{"t":"n","a":"56"}]},{"p":"6 × 9 =","s":[{"t":"n","a":"54"}]},{"p":"4 × 4 =","s":[{"t":"n","a":"16"}]},{"p":"5 × 7 =","s":[{"t":"n","a":"35"}]},{"p":"9 × 9 =","s":[{"t":"n","a":"81"}]},{"p":"3,6 × 10","s":[{"t":"n","a":"36"}]},{"p":"0,5 × 100","s":[{"t":"n","a":"50"}]},{"p":"40 ÷ 10","s":[{"t":"n","a":"4"}]},{"p":"8 ÷ 100","s":[{"t":"n","a":"0,08"}]},{"i":"Écris < ou >.","p":"0,6 ___ 0,45","s":[{"t":"m","o":["<",">"],"a":">"}]},{"i":"Écris < ou >.","p":"0,3 ___ 0,29","s":[{"t":"m","o":["<",">"],"a":">"}]},{"i":"Écris < ou >.","p":"1,5 ___ 1,45","s":[{"t":"m","o":["<",">"],"a":">"}]},{"i":"Écris < ou >.","p":"0,08 ___ 0,1","s":[{"t":"m","o":["<",">"],"a":"<"}]},{"p":"Vrai ou faux : 0,70 et 0,7 sont égaux.","s":[{"t":"b","o":["Vrai","Faux"],"a":0}]},{"p":"Du plus petit au plus grand : 0,5 ; 0,05 ; 0,55","s":[{"t":"o","v":["0,5","0,05","0,55"],"a":["0,05","0,5","0,55"],"d":false}]},{"p":"Du plus petit au plus grand : 2,1 ; 2,01 ; 2,11","s":[{"t":"o","v":["2,1","2,01","2,11"],"a":["2,01","2,1","2,11"],"d":false}]},{"p":"Quel est le plus grand : 0,9 ou 0,89 ? Explique.","s":[{"t":"c","o":["0,9 : 9 dixièmes, c'est plus que 8 dixièmes.","0,89 : il a plus de chiffres.","0,89 : 89 est plus grand que 9.","Ils sont égaux."]}]},{"p":"0,8 ___ 0,75","s":[{"t":"m","o":["<",">","="],"a":">"}]},{"p":"0,2 ___ 0,19","s":[{"t":"m","o":["<",">","="],"a":">"}]},{"p":"0,40 ___ 0,4","s":[{"t":"m","o":["<",">","="],"a":"="}]},{"p":"0,07 ___ 0,1","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"p":"Du plus petit au plus grand : 0,6 ; 0,06 ; 0,66","s":[{"t":"o","v":["0,6","0,06","0,66"],"a":["0,06","0,6","0,66"],"d":false}]},{"p":"8 × 6 =","s":[{"t":"n","a":"48"}]},{"p":"7 × 9 =","s":[{"t":"n","a":"63"}]},{"p":"5 × 9 =","s":[{"t":"n","a":"45"}]},{"p":"6 × 3 =","s":[{"t":"n","a":"18"}]},{"p":"7 × 4 =","s":[{"t":"n","a":"28"}]},{"p":"0,30 ou 0,3 ?","s":[{"t":"x","o":["0,30","0,3","Ils sont égaux"],"a":2}]},{"p":"Ordonne : 0,2 ; 0,02 ; 0,22","s":[{"t":"o","v":["0,2","0,02","0,22"],"a":["0,02","0,2","0,22"],"d":false}]},{"p":"1,5 ou 1,45 ?","s":[{"t":"x","o":["1,5","1,45","Ils sont égaux"],"a":0}]},{"i":"Trouve le périmètre.","p":"rectangle 5 et 2","s":[{"t":"n","a":"14"}]},{"i":"Trouve le périmètre.","p":"rectangle 8 et 3","s":[{"t":"n","a":"22"}]},{"i":"Trouve le périmètre.","p":"carré de côté 6","s":[{"t":"n","a":"24"}]},{"i":"Trouve le périmètre.","p":"carré de côté 2,5","s":[{"t":"n","a":"10"}]},{"p":"Dessine un rectangle de 7 sur 4 et trouve son périmètre.","s":[{"t":"n","a":"22"}]},{"p":"Un carré a un périmètre de 20. Quelle est la longueur d'un côté ?","s":[{"t":"n","a":"5"}]},{"p":"Un rectangle a un périmètre de 16 et un côté de 5. Quel est l'autre côté ?","s":[{"t":"n","a":"3"}]},{"p":"Il faut une clôture autour d'un jardin rectangulaire de 9 m sur 4 m. Combien de mètres ?","s":[{"t":"n","a":"26","u":"m"}]},{"p":"Périmètre d'un rectangle de 6 et 3","s":[{"t":"n","a":"18"}]},{"p":"Périmètre d'un carré de côté 5","s":[{"t":"n","a":"20"}]},{"p":"Périmètre d'un rectangle de 4 et 4","s":[{"t":"n","a":"16"}]},{"p":"Un carré a un périmètre de 12. Un côté ?","s":[{"t":"n","a":"3"}]},{"p":"Rectangle, périmètre 14, un côté 5. L'autre ?","s":[{"t":"n","a":"2"}]},{"p":"9 × 6 =","s":[{"t":"n","a":"54"}]},{"p":"8 × 7 =","s":[{"t":"n","a":"56"}]},{"p":"4 × 9 =","s":[{"t":"n","a":"36"}]},{"p":"Périmètre : rectangle 5 et 3","s":[{"t":"n","a":"16"}]},{"p":"Périmètre : carré de côté 7","s":[{"t":"n","a":"28"}]},{"p":"Carré, périmètre 16. Un côté ?","s":[{"t":"n","a":"4"}]},{"p":"Périmètre : rectangle 9 et 2","s":[{"t":"n","a":"22"}]},{"i":"Trouve l'aire.","p":"rectangle 4 et 6","s":[{"t":"n","a":"24"}]},{"i":"Trouve l'aire.","p":"rectangle 7 et 3","s":[{"t":"n","a":"21"}]},{"i":"Trouve l'aire.","p":"carré de côté 5","s":[{"t":"n","a":"25"}]},{"i":"Trouve l'aire.","p":"rectangle 8 et 2","s":[{"t":"n","a":"16"}]},{"p":"Dessine un rectangle de 5 sur 3 quadrillé. Compte les carrés.","s":[{"t":"n","a":"15"}]},{"p":"Un rectangle a une aire de 28 et un côté de 4. Quel est l'autre côté ?","s":[{"t":"n","a":"7"}]},{"p":"Un carré a une aire de 36. Quelle est la longueur d'un côté ?","s":[{"t":"n","a":"6"}]},{"p":"Un plancher rectangulaire mesure 6 m sur 4 m. Combien de mètres carrés ?","s":[{"t":"n","a":"24","u":"m²"}]},{"p":"Aire d'un rectangle de 5 et 4","s":[{"t":"n","a":"20"}]},{"p":"Aire d'un carré de côté 7","s":[{"t":"n","a":"49"}]},{"p":"Aire d'un rectangle de 9 et 2","s":[{"t":"n","a":"18"}]},{"p":"Aire 24, un côté 6. L'autre ?","s":[{"t":"n","a":"4"}]},{"p":"Aire d'un carré de côté 3","s":[{"t":"n","a":"9"}]},{"p":"7 × 6 =","s":[{"t":"n","a":"42"}]},{"p":"9 × 8 =","s":[{"t":"n","a":"72"}]},{"p":"8 × 5 =","s":[{"t":"n","a":"40"}]},{"p":"4 × 3 =","s":[{"t":"n","a":"12"}]},{"p":"9 × 7 =","s":[{"t":"n","a":"63"}]},{"p":"Aire : rectangle 6 et 5","s":[{"t":"n","a":"30"}]},{"p":"Périmètre : rectangle 6 et 5","s":[{"t":"n","a":"22"}]},{"p":"Aire : carré de côté 8","s":[{"t":"n","a":"64"}]},{"p":"Périmètre : carré de côté 8","s":[{"t":"n","a":"32"}]},{"i":"Pour le rectangle de 7 sur 3, trouve les deux.","s":[{"t":"n","a":"20","l":"périmètre :"},{"t":"n","a":"21","l":"aire :"}]},{"i":"Pour le carré de côté 5, trouve les deux.","s":[{"t":"n","a":"20","l":"périmètre :"},{"t":"n","a":"25","l":"aire :"}]},{"p":"Un rectangle a une aire de 30 et un côté de 5. Quel est l'autre côté ?","s":[{"t":"n","a":"6"}]},{"p":"Un rectangle a un périmètre de 18 et un côté de 6. Quel est l'autre côté ?","s":[{"t":"n","a":"3"}]},{"p":"On veut peindre un mur. Faut-il le périmètre ou l'aire ? Explique.","s":[{"t":"c","o":["L'aire : la peinture couvre toute la surface du mur.","Le périmètre : on peint le tour du mur.","L'aire : on mesure le tour du mur.","Le périmètre : le mur est un rectangle."]}]},{"s":[{"t":"n","a":"20","l":"Périmètre d'un rectangle de 6 et 4 :"},{"t":"n","a":"24","l":"Aire du même rectangle :"}]},{"p":"Aire 20, un côté 4. L'autre ?","s":[{"t":"n","a":"5"}]},{"p":"Périmètre 16, un côté 5. L'autre ?","s":[{"t":"n","a":"3"}]},{"p":"Pour couvrir un plancher de tuiles : périmètre ou aire ?","s":[{"t":"b","o":["Périmètre","Aire"],"a":1}]},{"i":"Écris chaque multiplication en mots.","p":"4 × 0,5","s":[{"t":"c","o":["quatre groupes de cinq dixièmes","quatre groupes de cinq","quatre groupes de cinq centièmes","quatre plus cinq dixièmes"]}]},{"i":"Écris chaque multiplication en mots.","p":"3 × 0,2","s":[{"t":"c","o":["trois groupes de deux dixièmes","trois groupes de deux","trois groupes de deux centièmes","trois plus deux dixièmes"]}]},{"i":"Écris chaque multiplication en mots.","p":"6 × 1,5","s":[{"t":"c","o":["six groupes d'une unité et cinq dixièmes","six groupes de quinze","six groupes de cinq dixièmes","six plus une unité et cinq dixièmes"]}]},{"i":"Calcule.","p":"2 × 0,5 =","s":[{"t":"n","a":"1"}]},{"i":"Calcule.","p":"4 × 0,3 =","s":[{"t":"n","a":"1,2"}]},{"i":"Calcule.","p":"5 × 1,2 =","s":[{"t":"n","a":"6"}]},{"i":"Calcule.","p":"6 × 0,5 =","s":[{"t":"n","a":"3"}]},{"i":"Avant de calculer, écris si la réponse sera PLUS ou MOINS que le premier nombre. Calcule ensuite.","p":"5 × 0,8","s":[{"t":"b","o":["PLUS","MOINS"],"a":1,"l":"PLUS ou MOINS ?"},{"t":"n","a":"4","l":"Calcule :"}]},{"i":"Avant de calculer, écris si la réponse sera PLUS ou MOINS que le premier nombre. Calcule ensuite.","p":"5 × 1,2","s":[{"t":"b","o":["PLUS","MOINS"],"a":0,"l":"PLUS ou MOINS ?"},{"t":"n","a":"6","l":"Calcule :"}]},{"i":"Avant de calculer, écris si la réponse sera PLUS ou MOINS que le premier nombre. Calcule ensuite.","p":"4 × 0,5","s":[{"t":"b","o":["PLUS","MOINS"],"a":1,"l":"PLUS ou MOINS ?"},{"t":"n","a":"2","l":"Calcule :"}]},{"i":"Calcule.","p":"3 × 1,5 =","s":[{"t":"n","a":"4,5"}]},{"i":"Calcule.","p":"4 × 2,5 =","s":[{"t":"n","a":"10"}]},{"i":"Calcule.","p":"2 × 3,5 =","s":[{"t":"n","a":"7"}]},{"p":"Pourquoi 4 × 0,6 est-il plus petit que 4 ? Explique avec « groupes de ».","s":[{"t":"c","o":["C'est 4 groupes de 0,6. Chaque groupe vaut moins que 1, donc le total est moins que 4.","C'est 4 groupes de 6, donc le total est 24.","Une multiplication donne toujours une réponse plus petite.","C'est 0,6 groupe de 4, donc le total est plus que 4."]}]},{"p":"Un crayon coûte 0,80 $. Combien coûtent 5 crayons ?","s":[{"t":"n","a":"4","u":"$"}]},{"p":"3 × 0,5","s":[{"t":"n","a":"1,5"}]},{"p":"6 × 0,3","s":[{"t":"n","a":"1,8"}]},{"p":"5 × 1,2","s":[{"t":"n","a":"6"}]},{"p":"2 × 0,4","s":[{"t":"n","a":"0,8"}]},{"p":"4 × 0,6 est-il plus ou moins que 4 ?","s":[{"t":"b","o":["Plus","Moins"],"a":1}]},{"i":"Calcule les deux.","p":"4 × 0,5 et 0,5 × 4","s":[{"t":"n","a":"2","l":"4 × 0,5 ="},{"t":"n","a":"2","l":"0,5 × 4 ="}]},{"i":"Calcule les deux.","p":"3 × 1,2 et 1,2 × 3","s":[{"t":"n","a":"3,6","l":"3 × 1,2 ="},{"t":"n","a":"3,6","l":"1,2 × 3 ="}]},{"i":"Complète.","p":"0,6 × 5 = 5 × ___","s":[{"t":"n","a":"0,6"}]},{"i":"Complète.","p":"2,5 × 4 = ___ × 2,5","s":[{"t":"n","a":"4"}]},{"i":"Calcule.","p":"0,7 × 1 =","s":[{"t":"n","a":"0,7"}]},{"i":"Calcule.","p":"1 × 3,4 =","s":[{"t":"n","a":"3,4"}]},{"i":"Calcule.","p":"0,8 × 0 =","s":[{"t":"n","a":"0"}]},{"i":"Calcule.","p":"0 × 2,5 =","s":[{"t":"n","a":"0"}]},{"i":"Calcule.","p":"2 × 0,25 =","s":[{"t":"n","a":"0,5"}]},{"i":"Calcule.","p":"0,25 × 2 =","s":[{"t":"n","a":"0,5"}]},{"i":"Calcule.","p":"5 × 0,4 =","s":[{"t":"n","a":"2"}]},{"i":"Calcule.","p":"0,4 × 5 =","s":[{"t":"n","a":"2"}]},{"p":"Lequel est plus rapide à calculer : 8 × 0,5 ou 0,5 × 8 ? Donne la réponse et explique.","s":[{"t":"c","o":["Les deux donnent 4 : l'ordre ne change pas la réponse, alors on prend le calcul le plus facile.","8 × 0,5, parce qu'il donne 40.","0,5 × 8, parce qu'il donne 0,4.","Les deux donnent 4, mais seulement 8 × 0,5 est juste."]}]},{"p":"4 × 0,5","s":[{"t":"n","a":"2"}]},{"p":"0,5 × 4","s":[{"t":"n","a":"2"}]},{"p":"3,6 × 1","s":[{"t":"n","a":"3,6"}]},{"p":"0,9 × 0","s":[{"t":"n","a":"0"}]},{"p":"2 × 1,5","s":[{"t":"n","a":"3"}]},{"p":"3 × 0,5 =","s":[{"t":"n","a":"1,5"}]},{"p":"4 × 0,2 =","s":[{"t":"n","a":"0,8"}]},{"p":"6 × 1,5 =","s":[{"t":"n","a":"9"}]},{"p":"0,5 × 8 =","s":[{"t":"n","a":"4"}]},{"p":"2 × 2,5 =","s":[{"t":"n","a":"5"}]},{"p":"10 × 0,4 =","s":[{"t":"n","a":"4"}]},{"p":"0,5 × 6 et 6 × 0,5","s":[{"t":"n","a":"3","l":"0,5 × 6 ="},{"t":"n","a":"3","l":"6 × 0,5 ="}]},{"p":"4,5 × 1","s":[{"t":"n","a":"4,5"}]},{"p":"0 × 3,2","s":[{"t":"n","a":"0"}]},{"p":"0,5 × 10","s":[{"t":"n","a":"5"}]},{"i":"Que vaut ce chiffre ?","p":"le 3 dans 5,37","s":[{"t":"n","a":"0,3"}]},{"i":"Que vaut ce chiffre ?","p":"le 7 dans 5,37","s":[{"t":"n","a":"0,07"}]},{"i":"Que vaut ce chiffre ?","p":"le 2 dans 0,042","s":[{"t":"n","a":"0,002"}]},{"i":"Que vaut ce chiffre ?","p":"le 6 dans 16,5","s":[{"t":"n","a":"6"}]},{"i":"Écris en chiffres.","p":"huit centièmes","s":[{"t":"n","a":"0,08"}]},{"i":"Écris en chiffres.","p":"trois unités et quatre millièmes","s":[{"t":"n","a":"3,004"}]},{"i":"Écris en chiffres.","p":"vingt-cinq centièmes","s":[{"t":"n","a":"0,25"}]},{"i":"Écris en mots.","p":"0,409","s":[{"t":"c","o":["quatre cent neuf millièmes","quatre cent neuf centièmes","quarante-neuf millièmes","quatre cent neuf"]}]},{"i":"Écris en mots.","p":"12,5","s":[{"t":"c","o":["douze unités et cinq dixièmes","douze unités et cinq centièmes","cent vingt-cinq","cinq unités et douze dixièmes"]}]},{"i":"Lequel est le plus grand ?","p":"0,7 ou 0,68","s":[{"t":"x","o":["0,7","0,68","Ils sont égaux"],"a":0}]},{"i":"Lequel est le plus grand ?","p":"2,05 ou 2,5","s":[{"t":"x","o":["2,05","2,5","Ils sont égaux"],"a":1}]},{"i":"Lequel est le plus grand ?","p":"0,3 ou 0,30","s":[{"t":"x","o":["0,3","0,30","Ils sont égaux"],"a":2}]},{"p":"Écris un nombre entre 0,4 et 0,5.","s":[{"t":"r","lo":"0,4","hi":"0,5"}]},{"p":"Dans 6,254, que vaut le 5 ?","s":[{"t":"n","a":"0,05"}]},{"p":"Écris en chiffres : neuf millièmes","s":[{"t":"n","a":"0,009"}]},{"p":"0,8 ou 0,79 ?","s":[{"t":"x","o":["0,8","0,79","Ils sont égaux"],"a":0}]},{"p":"2,30 ou 2,3 ?","s":[{"t":"x","o":["2,30","2,3","Ils sont égaux"],"a":2}]},{"p":"Écris un nombre entre 0,2 et 0,3.","s":[{"t":"r","lo":"0,2","hi":"0,3"}]},{"p":"5 × 0,5 =","s":[{"t":"n","a":"2,5"}]},{"p":"3 × 0,4 =","s":[{"t":"n","a":"1,2"}]},{"p":"4 × 1,5 =","s":[{"t":"n","a":"6"}]},{"p":"0,5 × 12 =","s":[{"t":"n","a":"6"}]},{"p":"7 × 0,2 =","s":[{"t":"n","a":"1,4"}]},{"p":"2 × 4,5 =","s":[{"t":"n","a":"9"}]},{"p":"Dans 7,261, que vaut le 6 ?","s":[{"t":"n","a":"0,06"}]},{"p":"Écris : trois millièmes","s":[{"t":"n","a":"0,003"}]},{"p":"0,9 ou 0,89 ?","s":[{"t":"x","o":["0,9","0,89","Ils sont égaux"],"a":0}]},{"p":"1,40 ou 1,4 ?","s":[{"t":"x","o":["1,40","1,4","Ils sont égaux"],"a":2}]},{"i":"Multiplie par 10.","p":"6,38","s":[{"t":"n","a":"63,8"}]},{"i":"Multiplie par 10.","p":"0,04","s":[{"t":"n","a":"0,4"}]},{"i":"Multiplie par 10.","p":"12,5","s":[{"t":"n","a":"125"}]},{"i":"Multiplie par 1 000.","p":"2,5","s":[{"t":"n","a":"2500"}]},{"i":"Multiplie par 1 000.","p":"0,07","s":[{"t":"n","a":"70"}]},{"i":"Divise par 10.","p":"3,6","s":[{"t":"n","a":"0,36"}]},{"i":"Divise par 10.","p":"0,5","s":[{"t":"n","a":"0,05"}]},{"i":"Divise par 10.","p":"84","s":[{"t":"n","a":"8,4"}]},{"i":"Divise par 1 000.","p":"4 500","s":[{"t":"n","a":"4,5"}]},{"i":"Divise par 1 000.","p":"25","s":[{"t":"n","a":"0,025"}]},{"p":"100 billets identiques valent 250 $. Combien vaut un billet ?","s":[{"t":"n","a":"2,5","u":"$"}]},{"p":"4,27 × 10","s":[{"t":"n","a":"42,7"}]},{"p":"0,06 × 1 000","s":[{"t":"n","a":"60"}]},{"p":"3,5 ÷ 10","s":[{"t":"n","a":"0,35"}]},{"p":"80 ÷ 1 000","s":[{"t":"n","a":"0,08"}]},{"p":"0,4 × 100","s":[{"t":"n","a":"40"}]},{"p":"4 × 0,5 =","s":[{"t":"n","a":"2"}]},{"p":"6 × 0,3 =","s":[{"t":"n","a":"1,8"}]},{"p":"2 × 1,5 =","s":[{"t":"n","a":"3"}]},{"p":"0,5 × 16 =","s":[{"t":"n","a":"8"}]},{"p":"5 × 1,4 =","s":[{"t":"n","a":"7"}]},{"p":"3 × 0,2 =","s":[{"t":"n","a":"0,6"}]},{"p":"2,45 × 10","s":[{"t":"n","a":"24,5"}]},{"p":"0,07 × 1 000","s":[{"t":"n","a":"70"}]},{"p":"6,2 ÷ 10","s":[{"t":"n","a":"0,62"}]},{"p":"90 ÷ 1 000","s":[{"t":"n","a":"0,09"}]},{"i":"Écris <, > ou =.","p":"0,7 ___ 0,68","s":[{"t":"m","o":["<",">","="],"a":">"}]},{"i":"Écris <, > ou =.","p":"2,05 ___ 2,5","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"i":"Écris <, > ou =.","p":"0,30 ___ 0,3","s":[{"t":"m","o":["<",">","="],"a":"="}]},{"i":"Écris <, > ou =.","p":"1,09 ___ 1,1","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"p":"Du plus petit au plus grand : 0,4 ; 0,04 ; 0,44 ; 0,404","s":[{"t":"o","v":["0,4","0,04","0,44","0,404"],"a":["0,04","0,4","0,404","0,44"],"d":false}]},{"p":"Du plus grand au plus petit : 3,5 ; 3,05 ; 3,55 ; 3,505","s":[{"t":"o","v":["3,5","3,05","3,55","3,505"],"a":["3,55","3,505","3,5","3,05"],"d":true}]},{"p":"Écris un nombre entre 0,6 et 0,7.","s":[{"t":"r","lo":"0,6","hi":"0,7"}]},{"p":"Un élève dit que 0,25 est plus grand que 0,3 parce qu'il a plus de chiffres. Explique son erreur.","s":[{"t":"c","o":["0,3 a 3 dixièmes et 0,25 en a seulement 2, donc 0,3 est plus grand.","Il a raison : plus de chiffres veut dire plus grand.","25 est plus grand que 3, donc il a raison.","Son erreur : 0,25 et 0,3 sont égaux."]}]},{"p":"0,9 ___ 0,89","s":[{"t":"m","o":["<",">","="],"a":">"}]},{"p":"3,05 ___ 3,5","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"p":"1,20 ___ 1,2","s":[{"t":"m","o":["<",">","="],"a":"="}]},{"p":"Du plus petit au plus grand : 0,3 ; 0,03 ; 0,33","s":[{"t":"o","v":["0,3","0,03","0,33"],"a":["0,03","0,3","0,33"],"d":false}]},{"p":"Écris un nombre entre 0,7 et 0,8.","s":[{"t":"r","lo":"0,7","hi":"0,8"}]},{"p":"3 × 1,5 =","s":[{"t":"n","a":"4,5"}]},{"p":"5 × 0,8 =","s":[{"t":"n","a":"4"}]},{"p":"4 × 0,25 =","s":[{"t":"n","a":"1"}]},{"p":"0,5 × 20 =","s":[{"t":"n","a":"10"}]},{"p":"2 × 3,5 =","s":[{"t":"n","a":"7"}]},{"p":"6 × 0,5 =","s":[{"t":"n","a":"3"}]},{"p":"2,50 ou 2,5 ?","s":[{"t":"x","o":["2,50","2,5","Ils sont égaux"],"a":2}]},{"p":"Ordonne : 0,6 ; 0,06 ; 0,66","s":[{"t":"o","v":["0,6","0,06","0,66"],"a":["0,06","0,6","0,66"],"d":false}]},{"p":"Un nombre entre 0,3 et 0,4","s":[{"t":"r","lo":"0,3","hi":"0,4"}]},{"i":"Trouve le périmètre.","p":"rectangle 6 et 2,5","s":[{"t":"n","a":"17"}]},{"i":"Trouve le périmètre.","p":"carré de côté 3,5","s":[{"t":"n","a":"14"}]},{"i":"Trouve le périmètre.","p":"triangle 5, 7 et 9","s":[{"t":"n","a":"21"}]},{"i":"Trouve le périmètre.","p":"triangle 2,5 ; 3 ; 4,5","s":[{"t":"n","a":"10"}]},{"p":"Trouve le périmètre d'un rectangle de 4,5 sur 2.","s":[{"t":"n","a":"13"}]},{"p":"Un triangle équilatéral a un côté de 6. Quel est son périmètre ?","s":[{"t":"n","a":"18"}]},{"p":"Un carré a un périmètre de 26. Quelle est la longueur d'un côté ?","s":[{"t":"n","a":"6,5"}]},{"p":"Une pièce rectangulaire mesure 5,5 m sur 4 m. Combien de plinthe faut-il pour en faire le tour ?","s":[{"t":"n","a":"19","u":"m"}]},{"p":"Périmètre d'un rectangle de 5 et 2,5","s":[{"t":"n","a":"15"}]},{"p":"Périmètre d'un triangle de 4 ; 6 ; 8","s":[{"t":"n","a":"18"}]},{"p":"Périmètre d'un carré de côté 4,5","s":[{"t":"n","a":"18"}]},{"p":"Triangle équilatéral de côté 7. Périmètre ?","s":[{"t":"n","a":"21"}]},{"p":"Rectangle, périmètre 20, un côté 6. L'autre ?","s":[{"t":"n","a":"4"}]},{"p":"4 × 0,4 =","s":[{"t":"n","a":"1,6"}]},{"p":"3 × 2,5 =","s":[{"t":"n","a":"7,5"}]},{"p":"0,5 × 14 =","s":[{"t":"n","a":"7"}]},{"p":"2 × 0,9 =","s":[{"t":"n","a":"1,8"}]},{"p":"5 × 1,6 =","s":[{"t":"n","a":"8"}]},{"p":"Périmètre : rectangle 6 et 3,5","s":[{"t":"n","a":"19"}]},{"p":"Périmètre : triangle 5 ; 6 ; 7","s":[{"t":"n","a":"18"}]},{"p":"Carré, périmètre 18. Un côté ?","s":[{"t":"n","a":"4,5"}]},{"p":"Périmètre : rectangle 4,5 et 2","s":[{"t":"n","a":"13"}]},{"i":"Trouve l'aire.","p":"rectangle 6 et 2,5","s":[{"t":"n","a":"15"}]},{"i":"Trouve l'aire.","p":"carré de côté 4","s":[{"t":"n","a":"16"}]},{"i":"Trouve l'aire.","p":"rectangle 3,5 et 4","s":[{"t":"n","a":"14"}]},{"i":"Trouve l'aire.","p":"carré de côté 2,5","s":[{"t":"n","a":"6,25"}]},{"p":"Trouve l'aire d'un triangle de base 8 et de hauteur 5.","s":[{"t":"n","a":"20"}]},{"p":"Trouve l'aire d'un triangle de base 6 et de hauteur 2,5.","s":[{"t":"n","a":"7,5"}]},{"p":"Un rectangle a une aire de 45 et un côté de 9. Quel est l'autre côté ?","s":[{"t":"n","a":"5"}]},{"p":"Pourquoi l'aire d'un triangle est-elle la moitié de celle du rectangle ?","s":[{"t":"c","o":["Deux triangles pareils forment le rectangle, donc un triangle en est la moitié.","Le triangle a 3 côtés et le rectangle en a 4.","Le triangle a un plus petit périmètre.","Ce n'est pas vrai : ils ont la même aire."]}]},{"p":"Aire d'un rectangle de 6 et 3,5","s":[{"t":"n","a":"21"}]},{"p":"Aire d'un triangle, base 6, hauteur 4","s":[{"t":"n","a":"12"}]},{"p":"Aire d'un carré de côté 2,5","s":[{"t":"n","a":"6,25"}]},{"p":"Aire d'un rectangle de 5 et 4,2","s":[{"t":"n","a":"21"}]},{"p":"Aire 36, un côté 9. L'autre ?","s":[{"t":"n","a":"4"}]},{"p":"6 × 0,4 =","s":[{"t":"n","a":"2,4"}]},{"p":"4 × 1,2 =","s":[{"t":"n","a":"4,8"}]},{"p":"0,5 × 24 =","s":[{"t":"n","a":"12"}]},{"p":"3 × 1,8 =","s":[{"t":"n","a":"5,4"}]},{"p":"5 × 0,6 =","s":[{"t":"n","a":"3"}]},{"p":"Aire : rectangle 5 et 4,5","s":[{"t":"n","a":"22,5"}]},{"p":"Périmètre : rectangle 5 et 4,5","s":[{"t":"n","a":"19"}]},{"p":"Aire : triangle, base 8, hauteur 3","s":[{"t":"n","a":"12"}]},{"p":"Aire : carré de côté 3,5","s":[{"t":"n","a":"12,25"}]},{"i":"Pour le rectangle de 6 sur 4,5, trouve les deux.","s":[{"t":"n","a":"21","l":"périmètre :"},{"t":"n","a":"27","l":"aire :"}]},{"i":"Pour le triangle de côtés 3, 4 et 5, de base 4 et de hauteur 3, trouve les deux.","s":[{"t":"n","a":"12","l":"périmètre :"},{"t":"n","a":"6","l":"aire :"}]},{"p":"Un rectangle a une aire de 48 et un côté de 6. Quel est l'autre côté ?","s":[{"t":"n","a":"8"}]},{"p":"Un rectangle a un périmètre de 26 et un côté de 8. Quel est l'autre côté ?","s":[{"t":"n","a":"5"}]},{"p":"Pour acheter une clôture, faut-il le périmètre ou l'aire ? Et pour du gazon ?","s":[{"t":"b","o":["Périmètre","Aire"],"a":0,"l":"Pour une clôture :"},{"t":"b","o":["Périmètre","Aire"],"a":1,"l":"Pour du gazon :"}]},{"s":[{"t":"n","a":"21","l":"Périmètre d'un rectangle de 7 et 3,5 :"},{"t":"n","a":"24,5","l":"Aire du même rectangle :"}]},{"p":"Aire d'un triangle, base 10, hauteur 4","s":[{"t":"n","a":"20"}]},{"p":"Aire 54, un côté 6. L'autre ?","s":[{"t":"n","a":"9"}]},{"p":"Périmètre 22, un côté 7. L'autre ?","s":[{"t":"n","a":"4"}]},{"i":"Écris chaque multiplication en mots.","p":"3 × 2,5","s":[{"t":"c","o":["trois groupes de deux unités et cinq dixièmes","trois groupes de vingt-cinq","trois groupes de cinq dixièmes","trois plus deux unités et cinq dixièmes"]}]},{"i":"Écris chaque multiplication en mots.","p":"6 × 1,2","s":[{"t":"c","o":["six groupes d'une unité et deux dixièmes","six groupes de douze","six groupes de deux dixièmes","six plus une unité et deux dixièmes"]}]},{"i":"Trouve l'aire de chaque rectangle.","p":"4 sur 7","s":[{"t":"n","a":"28"}]},{"i":"Trouve l'aire de chaque rectangle.","p":"5 sur 6","s":[{"t":"n","a":"30"}]},{"i":"Trouve l'aire de chaque rectangle.","p":"3 sur 1,5","s":[{"t":"n","a":"4,5"}]},{"i":"Trouve l'aire de chaque rectangle.","p":"2,5 sur 4","s":[{"t":"n","a":"10"}]},{"i":"Calcule.","p":"3 × 0,5 =","s":[{"t":"n","a":"1,5"}]},{"i":"Calcule.","p":"6 × 1,5 =","s":[{"t":"n","a":"9"}]},{"i":"Calcule.","p":"2,5 × 4 =","s":[{"t":"n","a":"10"}]},{"i":"Calcule.","p":"0,4 × 10 =","s":[{"t":"n","a":"4"}]},{"p":"Un rectangle a une aire de 24. Donne trois paires de côtés possibles.","s":[{"t":"c","o":["3 et 8 ; 4 et 6 ; 2 et 12","3 et 8 ; 4 et 6 ; 2 et 10","12 et 12 ; 4 et 6 ; 3 et 8","5 et 5 ; 4 et 6 ; 2 et 12"]}]},{"p":"Pourquoi 6 × 0,5 est-il plus petit que 6 ? Explique avec « groupes de ».","s":[{"t":"c","o":["C'est 6 groupes de 0,5. Chaque groupe vaut moins que 1, donc le total est moins que 6.","C'est 6 groupes de 5, donc le total est 30.","Une multiplication donne toujours une réponse plus petite.","C'est 0,5 groupe de 6, donc le total est plus que 6."]}]},{"p":"Dessine un rectangle de 3 sur 2,5. Trouve son aire.","s":[{"t":"n","a":"7,5"}]},{"p":"Aire d'un rectangle de 4 sur 7","s":[{"t":"n","a":"28"}]},{"p":"6 × 1,5","s":[{"t":"n","a":"9"}]},{"p":"0,4 × 10","s":[{"t":"n","a":"4"}]},{"p":"2,5 × 4","s":[{"t":"n","a":"10"}]},{"i":"Calcule les deux.","p":"4 × 2,5 et 2,5 × 4","s":[{"t":"n","a":"10","l":"4 × 2,5 ="},{"t":"n","a":"10","l":"2,5 × 4 ="}]},{"i":"Calcule les deux.","p":"6 × 1,5 et 1,5 × 6","s":[{"t":"n","a":"9","l":"6 × 1,5 ="},{"t":"n","a":"9","l":"1,5 × 6 ="}]},{"p":"Un rectangle de 3 sur 8 et un rectangle de 8 sur 3 ont-ils la même aire ? Explique.","s":[{"t":"c","o":["Oui : c'est le même rectangle tourné, 24 dans les deux cas.","Non : 8 sur 3 est plus grand, car le 8 est en premier.","Oui : les deux ont une aire de 11.","Non : le premier a une aire de 24 et le second de 32."]}]},{"i":"Calcule.","p":"4,2 × 1 =","s":[{"t":"n","a":"4,2"}]},{"i":"Calcule.","p":"1 × 0,9 =","s":[{"t":"n","a":"0,9"}]},{"i":"Calcule.","p":"7,5 × 0 =","s":[{"t":"n","a":"0"}]},{"i":"Calcule.","p":"0 × 6,3 =","s":[{"t":"n","a":"0"}]},{"i":"Calcule.","p":"2 × 4,5 =","s":[{"t":"n","a":"9"}]},{"i":"Calcule.","p":"4,5 × 2 =","s":[{"t":"n","a":"9"}]},{"i":"Calcule.","p":"0,5 × 12 =","s":[{"t":"n","a":"6"}]},{"i":"Calcule.","p":"12 × 0,5 =","s":[{"t":"n","a":"6"}]},{"p":"Écris deux multiplications différentes qui donnent 36.","s":[{"t":"c","o":["4 × 9 et 6 × 6","4 × 9 et 5 × 7","30 + 6 et 4 × 9","3 × 12 et 4 × 8"]}]},{"p":"5 × 2,5","s":[{"t":"n","a":"12,5"}]},{"p":"2,5 × 5","s":[{"t":"n","a":"12,5"}]},{"p":"0 × 8,4","s":[{"t":"n","a":"0"}]},{"p":"1 × 7,2","s":[{"t":"n","a":"7,2"}]},{"p":"Aire d'un rectangle de 6 sur 4","s":[{"t":"n","a":"24"}]},{"p":"4 × 2,5 =","s":[{"t":"n","a":"10"}]},{"p":"Aire : 7 sur 4","s":[{"t":"n","a":"28"}]},{"p":"2,5 × 8 =","s":[{"t":"n","a":"20"}]},{"p":"2,5 × 4 et 4 × 2,5","s":[{"t":"n","a":"10","l":"2,5 × 4 ="},{"t":"n","a":"10","l":"4 × 2,5 ="}]},{"p":"0 × 9,1","s":[{"t":"n","a":"0"}]},{"p":"1 × 5,6","s":[{"t":"n","a":"5,6"}]},{"p":"0,5 × 30","s":[{"t":"n","a":"15"}]},{"i":"Que vaut ce chiffre ?","p":"le 5 dans 0,153","s":[{"t":"n","a":"0,05"}]},{"i":"Que vaut ce chiffre ?","p":"le 1 dans 0,153","s":[{"t":"n","a":"0,1"}]},{"i":"Que vaut ce chiffre ?","p":"le 8 dans 28,06","s":[{"t":"n","a":"8"}]},{"i":"Que vaut ce chiffre ?","p":"le 6 dans 28,06","s":[{"t":"n","a":"0,06"}]},{"i":"Écris en chiffres.","p":"sept millièmes","s":[{"t":"n","a":"0,007"}]},{"i":"Écris en chiffres.","p":"quarante-deux centièmes","s":[{"t":"n","a":"0,42"}]},{"i":"Écris en chiffres.","p":"trois unités et neuf dixièmes","s":[{"t":"n","a":"3,9"}]},{"p":"Combien de fois plus grande est la place des dixièmes que celle des centièmes ?","s":[{"t":"n","a":"10"}]},{"i":"Lequel est le plus grand ?","p":"0,09 ou 0,1","s":[{"t":"x","o":["0,09","0,1","Ils sont égaux"],"a":1}]},{"i":"Lequel est le plus grand ?","p":"3,250 ou 3,25","s":[{"t":"x","o":["3,250","3,25","Ils sont égaux"],"a":2}]},{"i":"Lequel est le plus grand ?","p":"0,6 ou 0,599","s":[{"t":"x","o":["0,6","0,599","Ils sont égaux"],"a":0}]},{"p":"Écris trois nombres entre 1,2 et 1,3.","s":[{"t":"r","lo":"1,2","hi":"1,3","l":"1er nombre :"},{"t":"r","lo":"1,2","hi":"1,3","l":"2e nombre :"},{"t":"r","lo":"1,2","hi":"1,3","l":"3e nombre :"}]},{"p":"Dans 0,482, que vaut le 8 ?","s":[{"t":"n","a":"0,08"}]},{"p":"Écris en chiffres : six millièmes","s":[{"t":"n","a":"0,006"}]},{"p":"0,05 ou 0,1 ?","s":[{"t":"x","o":["0,05","0,1","Ils sont égaux"],"a":1}]},{"p":"La place des unités vaut combien de fois celle des dixièmes ?","s":[{"t":"n","a":"10"}]},{"p":"Écris un nombre entre 3,4 et 3,5.","s":[{"t":"r","lo":"3,4","hi":"3,5"}]},{"p":"6 × 2,5 =","s":[{"t":"n","a":"15"}]},{"p":"0,5 × 18 =","s":[{"t":"n","a":"9"}]},{"p":"Aire : 6 sur 5","s":[{"t":"n","a":"30"}]},{"p":"8 × 0,25 =","s":[{"t":"n","a":"2"}]},{"p":"3 × 3,5 =","s":[{"t":"n","a":"10,5"}]},{"p":"Dans 0,374, que vaut le 7 ?","s":[{"t":"n","a":"0,07"}]},{"p":"Écris : huit millièmes","s":[{"t":"n","a":"0,008"}]},{"p":"0,07 ou 0,1 ?","s":[{"t":"x","o":["0,07","0,1","Ils sont égaux"],"a":1}]},{"p":"Un nombre entre 0,5 et 0,6","s":[{"t":"r","lo":"0,5","hi":"0,6"}]},{"i":"Calcule.","p":"0,65 × 100","s":[{"t":"n","a":"65"}]},{"i":"Calcule.","p":"4,2 ÷ 10","s":[{"t":"n","a":"0,42"}]},{"i":"Calcule.","p":"0,9 × 1 000","s":[{"t":"n","a":"900"}]},{"i":"Calcule.","p":"78 ÷ 100","s":[{"t":"n","a":"0,78"}]},{"i":"Calcule.","p":"3,04 × 10","s":[{"t":"n","a":"30,4"}]},{"i":"Calcule.","p":"0,5 ÷ 100","s":[{"t":"n","a":"0,005"}]},{"i":"Calcule.","p":"12 ÷ 1 000","s":[{"t":"n","a":"0,012"}]},{"p":"Pourquoi multiplier par 10 fait-il monter chaque chiffre d'une place ?","s":[{"t":"c","o":["Chaque place vaut 10 fois la place à sa droite, donc chaque chiffre qui vaut 10 fois plus monte d'une place.","Parce qu'on ajoute un zéro à la fin du nombre.","C'est la virgule qui bouge, pas les chiffres.","Parce que 10 est un nombre pair."]}]},{"i":"Complète.","p":"3,5 × ___ = 350","s":[{"t":"n","a":"100"}]},{"i":"Complète.","p":"60 ÷ ___ = 0,6","s":[{"t":"n","a":"100"}]},{"p":"Une boîte de 1 000 vis pèse 2,5 kg. Combien pèse une vis ?","s":[{"t":"n","a":"0,0025","u":"kg"}]},{"p":"0,75 × 100","s":[{"t":"n","a":"75"}]},{"p":"6,2 ÷ 100","s":[{"t":"n","a":"0,062"}]},{"p":"0,3 × 1 000","s":[{"t":"n","a":"300"}]},{"p":"45 ÷ 1 000","s":[{"t":"n","a":"0,045"}]},{"p":"2,8 × ___ = 280","s":[{"t":"n","a":"100"}]},{"p":"8 × 2,5 =","s":[{"t":"n","a":"20"}]},{"p":"0,5 × 22 =","s":[{"t":"n","a":"11"}]},{"p":"5 × 1,2 =","s":[{"t":"n","a":"6"}]},{"p":"Aire : 9 sur 3","s":[{"t":"n","a":"27"}]},{"p":"4 × 0,75 =","s":[{"t":"n","a":"3"}]},{"p":"2 × 6,5 =","s":[{"t":"n","a":"13"}]},{"p":"0,85 × 100","s":[{"t":"n","a":"85"}]},{"p":"3,6 ÷ 100","s":[{"t":"n","a":"0,036"}]},{"p":"0,4 × 1 000","s":[{"t":"n","a":"400"}]},{"p":"56 ÷ 1 000","s":[{"t":"n","a":"0,056"}]},{"i":"Écris <, > ou =.","p":"0,09 ___ 0,1","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"i":"Écris <, > ou =.","p":"4,250 ___ 4,25","s":[{"t":"m","o":["<",">","="],"a":"="}]},{"i":"Écris <, > ou =.","p":"0,6 ___ 0,599","s":[{"t":"m","o":["<",">","="],"a":">"}]},{"i":"Écris <, > ou =.","p":"1,08 ___ 1,8","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"p":"Du plus petit au plus grand : 1,2 ; 1,02 ; 1,22 ; 1,202","s":[{"t":"o","v":["1,2","1,02","1,22","1,202"],"a":["1,02","1,2","1,202","1,22"],"d":false}]},{"p":"Écris trois nombres entre 2,3 et 2,4.","s":[{"t":"r","lo":"2,3","hi":"2,4","l":"1er nombre :"},{"t":"r","lo":"2,3","hi":"2,4","l":"2e nombre :"},{"t":"r","lo":"2,3","hi":"2,4","l":"3e nombre :"}]},{"p":"Écris un nombre entre 0,45 et 0,46.","s":[{"t":"r","lo":"0,45","hi":"0,46"}]},{"p":"Combien de nombres y a-t-il entre 0,1 et 0,2 ? Explique.","s":[{"t":"c","o":["Une infinité : on peut toujours ajouter une place, comme 0,11 ou 0,111.","9 : de 0,11 à 0,19.","Aucun : 0,2 vient juste après 0,1.","10 : de 0,10 à 0,20."]}]},{"p":"0,08 ___ 0,1","s":[{"t":"m","o":["<",">","="],"a":"<"}]},{"p":"5,70 ___ 5,7","s":[{"t":"m","o":["<",">","="],"a":"="}]},{"p":"0,5 ___ 0,499","s":[{"t":"m","o":["<",">","="],"a":">"}]},{"p":"Écris un nombre entre 0,32 et 0,33.","s":[{"t":"r","lo":"0,32","hi":"0,33"}]},{"p":"4 × 4,5 =","s":[{"t":"n","a":"18"}]},{"p":"0,5 × 26 =","s":[{"t":"n","a":"13"}]},{"p":"3 × 1,2 =","s":[{"t":"n","a":"3,6"}]},{"p":"Aire : 8 sur 4","s":[{"t":"n","a":"32"}]},{"p":"6 × 0,25 =","s":[{"t":"n","a":"1,5"}]},{"p":"2 × 7,5 =","s":[{"t":"n","a":"15"}]},{"p":"0,09 ou 0,1 ?","s":[{"t":"x","o":["0,09","0,1","Ils sont égaux"],"a":1}]},{"p":"3,70 ou 3,7 ?","s":[{"t":"x","o":["3,70","3,7","Ils sont égaux"],"a":2}]},{"p":"Ordonne : 1,1 ; 1,01 ; 1,11","s":[{"t":"o","v":["1,1","1,01","1,11"],"a":["1,01","1,1","1,11"],"d":false}]},{"p":"Un nombre entre 0,25 et 0,26","s":[{"t":"r","lo":"0,25","hi":"0,26"}]},{"i":"Trouve le périmètre.","p":"rectangle 7 et 3,5","s":[{"t":"n","a":"21"}]},{"i":"Trouve le périmètre.","p":"triangle 6 ; 8 ; 10","s":[{"t":"n","a":"24"}]},{"i":"Trouve le périmètre.","p":"carré de côté 4,25","s":[{"t":"n","a":"17"}]},{"p":"Une figure en L a les côtés suivants, dans l'ordre : 8, 5, 3, 2, 5, 3. Trouve le périmètre.","s":[{"t":"n","a":"26"}]},{"p":"Un rectangle a un périmètre de 30 et un côté de 9. Quel est l'autre côté ?","s":[{"t":"n","a":"6"}]},{"p":"Un carré a un périmètre de 18. Quelle est la longueur d'un côté ?","s":[{"t":"n","a":"4,5"}]},{"p":"Deux carrés de côté 4 sont collés par un côté complet. Quel est le périmètre de la figure obtenue ?","s":[{"t":"n","a":"24"}]},{"p":"Périmètre d'un rectangle de 8 et 2,5","s":[{"t":"n","a":"21"}]},{"p":"Périmètre d'un triangle de 5 ; 12 ; 13","s":[{"t":"n","a":"30"}]},{"p":"Figure de côtés 4, 3, 2, 5, 6, 8. Périmètre ?","s":[{"t":"n","a":"28"}]},{"p":"Un carré a un périmètre de 22. Un côté ?","s":[{"t":"n","a":"5,5"}]},{"p":"Rectangle, périmètre 26, un côté 8. L'autre ?","s":[{"t":"n","a":"5"}]},{"p":"5 × 4,5 =","s":[{"t":"n","a":"22,5"}]},{"p":"0,5 × 32 =","s":[{"t":"n","a":"16"}]},{"p":"4 × 1,6 =","s":[{"t":"n","a":"6,4"}]},{"p":"Aire : 7 sur 6","s":[{"t":"n","a":"42"}]},{"p":"8 × 0,75 =","s":[{"t":"n","a":"6"}]},{"p":"Périmètre : rectangle 7 et 2,5","s":[{"t":"n","a":"19"}]},{"p":"Périmètre : triangle 8 ; 9 ; 12","s":[{"t":"n","a":"29"}]},{"p":"Carré, périmètre 30. Un côté ?","s":[{"t":"n","a":"7,5"}]},{"p":"Rectangle, périmètre 28, un côté 9. L'autre ?","s":[{"t":"n","a":"5"}]},{"i":"Trouve l'aire.","p":"rectangle 7 et 4,5","s":[{"t":"n","a":"31,5"}]},{"i":"Trouve l'aire.","p":"carré de côté 3,5","s":[{"t":"n","a":"12,25"}]},{"i":"Trouve l'aire.","p":"triangle, base 10, hauteur 6","s":[{"t":"n","a":"30"}]},{"p":"Une figure en L se divise en un rectangle de 6 sur 2 et un rectangle de 3 sur 4. Trouve l'aire totale.","s":[{"t":"n","a":"24"}]},{"p":"Un rectangle a une aire de 54 et un côté de 6. Quel est l'autre côté ?","s":[{"t":"n","a":"9"}]},{"p":"Un carré a une aire de 49. Quelle est la longueur d'un côté ?","s":[{"t":"n","a":"7"}]},{"p":"Une pièce de 5 m sur 4 m. Un tapis de 3 m sur 2 m est posé au centre. Quelle aire du plancher reste découverte ?","s":[{"t":"n","a":"14","u":"m²"}]},{"p":"Aire d'un rectangle de 8 et 2,5","s":[{"t":"n","a":"20"}]},{"p":"Aire d'un triangle, base 9, hauteur 4","s":[{"t":"n","a":"18"}]},{"p":"Aire d'un carré de côté 1,5","s":[{"t":"n","a":"2,25"}]},{"p":"Aire 72, un côté 8. L'autre ?","s":[{"t":"n","a":"9"}]},{"p":"Aire d'une figure : rectangle 4 sur 3 plus rectangle 2 sur 5","s":[{"t":"n","a":"22"}]},{"p":"6 × 3,5 =","s":[{"t":"n","a":"21"}]},{"p":"0,5 × 36 =","s":[{"t":"n","a":"18"}]},{"p":"5 × 1,8 =","s":[{"t":"n","a":"9"}]},{"p":"Aire : 9 sur 4","s":[{"t":"n","a":"36"}]},{"p":"2 × 8,5 =","s":[{"t":"n","a":"17"}]},{"p":"Aire : rectangle 8 et 3,5","s":[{"t":"n","a":"28"}]},{"p":"Périmètre : rectangle 8 et 3,5","s":[{"t":"n","a":"23"}]},{"p":"Aire : triangle, base 12, hauteur 5","s":[{"t":"n","a":"30"}]},{"p":"Aire : carré de côté 5,5","s":[{"t":"n","a":"30,25"}]},{"i":"Pour le rectangle de 9 sur 2,5, trouve les deux.","s":[{"t":"n","a":"23","l":"périmètre :"},{"t":"n","a":"22,5","l":"aire :"}]},{"i":"Pour le carré de côté 4,5, trouve les deux.","s":[{"t":"n","a":"18","l":"périmètre :"},{"t":"n","a":"20,25","l":"aire :"}]},{"p":"Un rectangle a une aire de 56 et un côté de 7. Quel est son périmètre ?","s":[{"t":"n","a":"30"}]},{"p":"Un carré a une aire de 64. Quel est son périmètre ?","s":[{"t":"n","a":"32"}]},{"p":"Deux rectangles ont le même périmètre de 20. Le premier mesure 8 sur 2, le second 6 sur 4. Ont-ils la même aire ?","s":[{"t":"b","o":["Oui","Non"],"a":1}]},{"s":[{"t":"n","a":"26","l":"Périmètre d'un carré de côté 6,5 :"},{"t":"n","a":"42,25","l":"Aire du même carré :"}]},{"p":"Aire 63, un côté 7. Périmètre ?","s":[{"t":"n","a":"32"}]},{"p":"Aire d'un rectangle de 4,5 et 6","s":[{"t":"n","a":"27"}]},{"p":"Périmètre 24, un côté 9. L'autre ?","s":[{"t":"n","a":"3"}]}];</script>
+<script>
+{
+const CARDS = window.CARDS;
+const TEST = /[?&]test/.test(location.search);
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), liq = $('#liq'), ins = $('#ins'), pro = $('#pro'), lines = $('#lines'), cin = $('#cin'), rev = $('#rev'), zone = $('#zone'), cardEl = $('#card');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nb = s => String(s).replace(/(\d) (\d{3})/g, '$1 $2').replace(/ ([?!:;»])/g, ' $1').replace(/« /g, '« ');
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = (innerWidth - 1920 * s) / 2 + 'px';
+  stage.style.top = (innerHeight - 1080 * s) / 2 + 'px';
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- sound: everything synthesized, baroque and silly ---------------- */
+const A = { ctx: null, on: true };
+function audioInit() {
+  if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); return; }
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; const c = new C(); A.ctx = c;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6; comp.connect(c.destination);
+    A.master = c.createGain(); A.master.gain.value = 0.9; A.master.connect(comp);
+    const len = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    A.rev = c.createConvolver(); A.rev.buffer = ir; const wet = c.createGain(); wet.gain.value = 0.35; A.rev.connect(wet); wet.connect(A.master);
+    const nbuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nbuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; A.noise = nbuf;
+  } catch (e) { A.ctx = null; }
+}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function route(g, wet) { g.connect(A.master); if (wet > 0) { const s = A.ctx.createGain(); s.gain.value = wet; g.connect(s); s.connect(A.rev); } }
+function voice(type, f, t, dur, vol, o = {}) {
+  const c = A.ctx, osc = c.createOscillator(); osc.type = type; osc.frequency.setValueAtTime(f, t);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+  if (o.det) osc.detune.value = o.det;
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (o.a || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let n = osc;
+  if (o.filt) { const fl = c.createBiquadFilter(); fl.type = o.filt.type || 'lowpass'; fl.frequency.setValueAtTime(o.filt.f, t); if (o.filt.f2) fl.frequency.exponentialRampToValueAtTime(o.filt.f2, t + (o.filt.t || dur)); fl.Q.value = o.filt.q || 1; osc.connect(fl); n = fl; }
+  n.connect(g); route(g, o.wet == null ? 0.3 : o.wet); osc.start(t); osc.stop(t + dur + 0.05); return osc;
+}
+function noise(t, dur, vol, o = {}) {
+  const c = A.ctx, s = c.createBufferSource(); s.buffer = A.noise;
+  const fl = c.createBiquadFilter(); fl.type = o.type || 'bandpass'; fl.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 1;
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (o.a || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); route(g, o.wet == null ? 0.2 : o.wet); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+const harp = (m, t, v = 0.2) => { voice('sawtooth', hz(m), t, 0.5, v, { a: 0.002, filt: { f: hz(m) * 8, f2: hz(m) * 1.4, t: 0.3 }, wet: 0.35 }); voice('square', hz(m) * 2, t, 0.25, v * 0.22, { a: 0.002, filt: { f: hz(m) * 6 }, wet: 0.3 }); };
+const organ = (ms, t, dur, v = 0.1) => { for (const m of ms) for (const [mul, amp] of [[1, 1], [2, 0.5], [3, 0.3], [4, 0.2], [0.5, 0.45]]) voice('sine', hz(m) * mul, t, dur, v * amp, { a: 0.04, wet: 0.5 }); };
+function choir(ms, t, dur, v = 0.08) {
+  const c = A.ctx;
+  for (const m of ms) for (const det of [-9, 0, 8]) {
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det;
+    const lfo = c.createOscillator(); lfo.frequency.value = 5 + Math.random(); const lg = c.createGain(); lg.gain.value = hz(m) * 0.012; lfo.connect(lg); lg.connect(o.frequency);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.22); g.gain.setValueAtTime(v, t + Math.max(0.25, dur - 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    for (const [f, q, amp] of [[800, 6, 3], [1150, 7, 1.8], [2900, 9, 0.8]]) { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const ag = c.createGain(); ag.gain.value = amp; o.connect(bp); bp.connect(ag); ag.connect(g); }
+    route(g, 0.55); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+  }
+}
+function bell(m, t, v = 0.15, dur = 2.2) {
+  const c = A.ctx, car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+  car.frequency.value = hz(m); mod.frequency.value = hz(m) * 3.5; mg.gain.setValueAtTime(hz(m) * 4, t); mg.gain.exponentialRampToValueAtTime(1, t + dur);
+  mod.connect(mg); mg.connect(car.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  car.connect(g); route(g, 0.4); car.start(t); mod.start(t); car.stop(t + dur); mod.stop(t + dur);
+}
+const trumpet = (m, t, dur, v = 0.13) => { voice('sawtooth', hz(m), t, dur, v, { a: 0.03, filt: { f: 600, f2: hz(m) * 6, t: 0.08, q: 2 }, wet: 0.35 }); voice('sawtooth', hz(m), t, dur, v * 0.6, { a: 0.03, det: 7, filt: { f: 500, f2: hz(m) * 5, t: 0.1 }, wet: 0.35 }); };
+const timp = (m, t, v = 0.5) => { voice('sine', hz(m) * 1.5, t, 0.9, v, { a: 0.003, f2: hz(m), glide: 0.15, wet: 0.3 }); noise(t, 0.15, v * 0.4, { type: 'lowpass', f: 400 }); };
+const crash = (t, v = 0.22, dur = 1.6) => noise(t, dur, v, { type: 'highpass', f: 5000, wet: 0.3 });
+const coin = (t, v = 0.1) => { voice('square', hz(83), t, 0.08, v, { a: 0.001, wet: 0.1 }); voice('square', hz(88), t + 0.07, 0.35, v, { a: 0.001, wet: 0.15 }); };
+const slide = (t, f1, f2, dur, v = 0.18) => voice('sine', f1, t, dur, v, { a: 0.02, f2, glide: dur, wet: 0.2 });
+function boing(t, v = 0.3) {
+  const c = A.ctx, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
+  o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.5);
+  lfo.frequency.setValueAtTime(24, t); lfo.frequency.exponentialRampToValueAtTime(6, t + 0.6); lg.gain.setValueAtTime(90, t); lg.gain.exponentialRampToValueAtTime(5, t + 0.6);
+  lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g); route(g, 0.15);
+  o.start(t); lfo.start(t); o.stop(t + 0.75); lfo.stop(t + 0.75);
+}
+const laser = (t, v = 0.12) => voice('square', 1800, t, 0.25, v, { a: 0.002, f2: 120, glide: 0.25, wet: 0.2 });
+const whoosh = (t, up = true, v = 0.3) => noise(t, 0.5, v, { type: 'bandpass', f: up ? 300 : 3000, f2: up ? 4000 : 200, q: 2, a: 0.1, wet: 0.3 });
+const airhorn = (t, dur = 0.6, v = 0.1) => { for (const [m, d] of [[58, 0], [58, 12], [65, -8], [70, 5]]) voice('sawtooth', hz(m), t, dur, v, { a: 0.01, det: d, filt: { f: 2400 }, wet: 0.25 }); };
+function raspberry(t, v = 0.3) {
+  const c = A.ctx, o = c.createOscillator(), am = c.createOscillator(), ag = c.createGain(), g = c.createGain(), fl = c.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(70, t + 0.7); am.frequency.value = 30; ag.gain.value = 0.6;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+  am.connect(ag); ag.connect(g.gain); fl.type = 'lowpass'; fl.frequency.value = 1300; o.connect(fl); fl.connect(g); route(g, 0.1);
+  o.start(t); am.start(t); o.stop(t + 0.8); am.stop(t + 0.8);
+}
+function trombone(t, v = 0.16) {
+  const c = A.ctx; let tt = t;
+  for (const [m, d] of [[58, 0.36], [57, 0.36], [56, 0.36], [55, 1.1]]) {
+    const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(m);
+    fl.type = 'lowpass'; fl.Q.value = 6; fl.frequency.setValueAtTime(300, tt); fl.frequency.linearRampToValueAtTime(1500, tt + d * 0.4); fl.frequency.linearRampToValueAtTime(350, tt + d);
+    if (d > 1) { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6; lg.gain.value = 7; lfo.connect(lg); lg.connect(o.frequency); lfo.start(tt); lfo.stop(tt + d); }
+    g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v, tt + 0.04); g.gain.setValueAtTime(v, tt + d - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, tt + d);
+    o.connect(fl); fl.connect(g); route(g, 0.3); o.start(tt); o.stop(tt + d + 0.05); tt += d;
+  }
+}
+const cuckoo = t => { voice('sine', hz(79), t, 0.22, 0.25, { a: 0.01 }); voice('sine', hz(75), t + 0.25, 0.35, 0.25, { a: 0.01 }); };
+const heart = (t, v = 0.55) => { voice('sine', 70, t, 0.18, v, { a: 0.005, f2: 45, glide: 0.15, wet: 0.05 }); voice('sine', 65, t + 0.2, 0.22, v * 0.8, { a: 0.005, f2: 40, glide: 0.18, wet: 0.05 }); };
+const tick = (t, v = 0.05) => noise(t, 0.03, v, { type: 'highpass', f: 3000, wet: 0 });
+function applause(t, dur = 2.2, v = 0.22) { for (let i = 0; i < 140; i++) { const tt = t + Math.random() * dur; noise(tt, 0.04, v * (0.4 + Math.random() * 0.6) * (1 - (tt - t) / dur * 0.6), { f: 1500 + Math.random() * 2500, q: 1.2, a: 0.002, wet: 0.25 }); } }
+
+const WIN = [
+  t => { whoosh(t); [72, 76, 79, 84].forEach((m, i) => harp(m, t + i * 0.07)); choir([60, 64, 67, 72], t + 0.15, 1.4); bell(96, t + 0.3, 0.07); },
+  t => { whoosh(t); for (let i = 0; i < 5; i++) coin(t + i * 0.09); trumpet(67, t + 0.3, 0.15); trumpet(67, t + 0.47, 0.15); trumpet(72, t + 0.64, 0.6); },
+  t => { slide(t, 300, 1800, 0.45, 0.2); boing(t + 0.45); crash(t + 0.5, 0.15, 1); harp(84, t + 0.45); },
+  t => { whoosh(t); organ([60, 64, 67, 72], t, 1.1, 0.07); bell(84, t + 0.05, 0.12); bell(91, t + 0.25, 0.1); },
+  t => { laser(t); laser(t + 0.12); laser(t + 0.24); choir([65, 69, 72, 77], t + 0.3, 1.2); },
+  t => { airhorn(t, 0.3); airhorn(t + 0.38, 0.55); [84, 83, 84, 86, 84].forEach((m, i) => harp(m, t + 0.1 + i * 0.06, 0.12)); },
+  t => { cuckoo(t); cuckoo(t + 0.6); timp(43, t + 0.05); harp(79, t + 1.1); },
+  t => { whoosh(t); choir([60, 64, 67], t, 0.7, 0.09); choir([65, 69, 72], t + 0.6, 0.7, 0.09); choir([67, 71, 74, 79], t + 1.2, 1.2, 0.09); timp(36, t + 1.2, 0.4); },
+  t => { [0, 4, 7, 12, 16, 19, 24, 28, 31, 36, 40, 43].forEach((d, i) => harp(60 + d, t + i * 0.035, 0.11)); crash(t + 0.45, 0.12); },
+  t => { boing(t); boing(t + 0.25); slide(t + 0.5, 400, 2400, 0.35); coin(t + 0.85); },
+];
+const LOSE = [
+  t => trombone(t),
+  t => { slide(t, 1200, 150, 0.7, 0.2); crash(t + 0.7, 0.2, 0.8); timp(31, t + 0.7, 0.6); },
+  t => raspberry(t),
+  t => { organ([48, 49, 54, 55], t, 0.9, 0.06); boing(t + 0.2, 0.2); },
+];
+const SND = {
+  key: d => t => { const sc = [62, 64, 66, 67, 69, 71, 73, 74, 76, 78]; harp(sc[d] + 12, t, 0.16); },
+  comma: () => t => voice('sine', 900, t, 0.08, 0.3, { a: 0.001, f2: 600, wet: 0.1 }),
+  del: () => t => harp(43, t, 0.16),
+  tap: () => t => { harp(67, t, 0.12); harp(71, t + 0.03, 0.1); harp(74, t + 0.06, 0.1); },
+  step: () => t => { harp(79, t, 0.14); harp(84, t + 0.08, 0.14); },
+  win: () => WIN[Math.floor(Math.random() * WIN.length)],
+  lose: () => LOSE[Math.floor(Math.random() * LOSE.length)],
+  pass: () => t => { whoosh(t, false, 0.25); harp(50, t + 0.1); harp(45, t + 0.22); },
+  streak: () => t => { airhorn(t + 0.9, 0.5); applause(t + 0.9, 2, 0.2); },
+  level: () => t => { for (let i = 0; i < 14; i++) timp(43, t + i * 0.06, 0.12 + i * 0.02); crash(t + 0.85, 0.22); trumpet(67, t + 0.9, 0.14); trumpet(72, t + 1.06, 0.14); trumpet(76, t + 1.22, 0.14); trumpet(79, t + 1.38, 0.7); organ([55, 59, 62, 67], t + 0.9, 1.4, 0.04); },
+  siren: () => t => { for (let i = 0; i < 4; i++) { organ([76], t + i * 0.3, 0.16, 0.05); organ([71], t + i * 0.3 + 0.15, 0.15, 0.05); } },
+  heart: () => t => heart(t),
+  tick: () => t => tick(t),
+  minute: () => t => { bell(84, t, 0.08); for (let i = 0; i < 10; i++) tick(t + i * 0.05, 0.06); },
+  jackpot: () => t => { airhorn(t, 0.4); for (let i = 0; i < 16; i++) coin(t + 0.1 + i * 0.07, 0.07); [84, 88, 91, 96].forEach((m, i) => bell(m, t + 0.2 + i * 0.12, 0.1)); choir([60, 64, 67, 72], t + 0.4, 1.8, 0.09); applause(t + 0.3, 2.5, 0.18); },
+  lever: () => t => { noise(t, 0.08, 0.4, { type: 'lowpass', f: 800, wet: 0.1 }); voice('square', 90, t + 0.08, 0.1, 0.15); for (let i = 0; i < 18; i++) tick(t + 0.15 + i * 0.045, 0.08); },
+  cnt: () => t => timp(43, t, 0.55),
+  go: () => t => { crash(t, 0.25); trumpet(60, t, 0.5); trumpet(64, t, 0.5); trumpet(67, t, 0.5); choir([60, 64, 67, 72], t, 1, 0.08); },
+  over: () => t => { let tt = t; for (const [m, d] of [[69, 0.12], [67, 0.12], [69, 0.9], [67, 0.15], [65, 0.15], [64, 0.15], [62, 0.15], [61, 0.5], [62, 1.4]]) { organ([m, m - 12], tt, d + 0.05, 0.07); tt += d; } organ([38, 50, 53, 57], tt - 1.4, 2.4, 0.05); crash(tt - 1.4, 0.25, 2.5); timp(26, tt - 1.4, 0.7); slide(tt - 1.2, 1400, 90, 1.2, 0.12); },
+};
+function snd(name, arg) { if (!A.on || !A.ctx) return; try { SND[name](arg)(A.ctx.currentTime + 0.01); } catch (e) {} }
+
+/* ---------------- slot-machine clock ---------------- */
+const RH = 150;
+const reels = [...document.querySelectorAll('.strip')].map(el => { el.innerHTML = Array.from({ length: 41 }, (_, i) => `<b>${i % 10}</b>`).join(''); return { el, pos: 0 }; });
+function settle(r) { if (r.pos >= 10) { clearTimeout(r.to); r.el.style.transition = 'none'; r.pos %= 10; r.el.style.transform = `translateY(${-r.pos * RH}px)`; void r.el.offsetHeight; } }
+function rollTo(r, d, spins, dur) {
+  settle(r);
+  let k = r.pos + 1; while (k % 10 !== d) k++; k += spins * 10;
+  r.el.style.transition = `transform ${dur}s cubic-bezier(.15,1.3,.4,1)`; r.el.style.transform = `translateY(${-k * RH}px)`; r.pos = k;
+  clearTimeout(r.to); r.to = setTimeout(() => settle(r), dur * 1000 + 40);
+}
+function setReels(sec, spin) {
+  const m = Math.min(99, Math.floor(sec / 60)), s = sec % 60, ds = [Math.floor(m / 10), m % 10, Math.floor(s / 10), s % 10];
+  reels.forEach((r, i) => { if (spin) rollTo(r, ds[i], 1 + i, 0.8 + 0.18 * i); else if (r.pos % 10 !== ds[i]) rollTo(r, ds[i], 0, 0.35); });
+}
+(() => { const b = $('#bulbs'); const pts = [];
+  for (let i = 0; i <= 12; i++) { const a = Math.PI + Math.PI * i / 12; pts.push([320 + 296 * Math.cos(a), 98 + 82 * Math.sin(a)]); }
+  for (const y of [126, 164, 202]) { pts.push([22, y]); pts.push([618, y]); }
+  for (let x = 70; x <= 570; x += 50) pts.push([x, 226]);
+  b.innerHTML = pts.map(([x, y]) => `<i style="left:${x}px;top:${y}px"></i>`).join('');
+})();
+function jackpotFx() { const sl = $('#slot'); sl.classList.add('jack'); setTimeout(() => sl.classList.remove('jack'), 2600); pullLever(); }
+function pullLever() { const l = $('#lever'); l.classList.remove('pull'); void l.offsetWidth; l.classList.add('pull'); }
+
+/* ---------------- gauge decoration ---------------- */
+$('#gauge .ticks').innerHTML = Array.from({ length: 9 }, (_, i) => `<b style="top:${(i + 1) * 10}%"></b>`).join('');
+liq.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="left:${12 + (i * 37) % 120}px;width:${10 + (i * 7) % 16}px;height:${10 + (i * 7) % 16}px;animation-duration:${3 + (i * 1.3) % 3.5}s;animation-delay:-${(i * 0.9) % 4}s"></i>`).join('');
+
+/* ---------------- game state ---------------- */
+const BASE = 0.40, GROW = 1.3, BOOST = 15, LVL = 60;
+const PRAISE = ['Bravo !', 'Magnifique !', 'Superbe !', 'Excellent !', 'Splendide !', 'Formidable !', 'Sublime !', 'Fantastique !', 'Bien joué !', 'Génial !'];
+const G = { st: 'menu', gauge: 100, disp: 100, t: 0, lvl: 0, ok: 0, streak: 0, deck: [], di: 0, card: null, part: 0, inp: '', vals: [], ord: [], busy: false, rec: 0, recBeaten: false, lowWarned: false, nextBeat: 0, lastSec: -1, gcls: '' };
+try { G.rec = parseInt(localStorage.getItem('grandeJauge.m1.record') || '0', 10) || 0; } catch (e) {}
+const fmtDur = s => { const m = Math.floor(s / 60), r = s % 60; return m ? `${m} min ${String(r).padStart(2, '0')} s` : `${r} s`; };
+function showRec() { $('#recEl').textContent = G.rec ? fmtDur(G.rec) : '–'; $('#menuRec').textContent = G.rec ? 'Record : ' + fmtDur(G.rec) : 'Pas encore de record'; }
+showRec();
+
+const normN = s => { s = String(s).replace(/\s/g, '').replace('.', ','); if (s.startsWith(',')) s = '0' + s; let [i, f = ''] = s.split(','); i = i.replace(/^0+(?=\d)/, '') || '0'; f = f.replace(/0+$/, ''); return f ? i + ',' + f : i; };
+const toNum = s => parseFloat(normN(s).replace(',', '.'));
+const fmtN = s => { const n = normN(s); const [i, f] = n.split(','); const ii = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return f ? ii + ',' + f : ii; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fast = ms => TEST ? Math.min(ms, 40) : ms;
+
+function nextCard() {
+  if (G.di >= G.deck.length) { const last = G.deck[G.deck.length - 1]; G.deck = shuffle(CARDS.slice()); if (G.deck[0] === last) G.deck.push(G.deck.shift()); G.di = 0; }
+  G.card = G.deck[G.di++]; G.part = 0; G.inp = ''; G.vals = []; G.ord = []; G.busy = false; G.res = [];
+  cardEl.classList.remove('win', 'lose'); rev.classList.remove('on');
+  renderCard(); renderZone();
+}
+function renderCard() {
+  const c = G.card, one = c.s.length === 1, p0 = c.s[0];
+  ins.textContent = c.i ? nb(c.i) : ''; ins.style.display = c.i ? '' : 'none';
+  let p = c.p ? esc(nb(c.p)) : ''; G.inline = false;
+  if (one && 'nrm'.includes(p0.t)) {
+    if (p.includes('___')) { p = p.replace('___', '<span class="slot" id="sl0"></span>'); G.inline = true; }
+    else if (/=$/.test(c.p)) { p += ' <span class="slot" id="sl0"></span>'; G.inline = true; }
+  }
+  pro.innerHTML = p; pro.style.display = c.p ? '' : 'none';
+  lines.innerHTML = one ? '' : c.s.map((s, i) => `<div>${esc(nb(s.l || ''))} <span class="slot" id="sl${i}"></span></div>`).join('');
+  const L = (c.p || '').length;
+  cin.style.setProperty('--ps', (L <= 10 ? 150 : L <= 22 ? 118 : L <= 45 ? 90 : L <= 75 ? 72 : 60) + 'px');
+  let f = 1; cin.style.setProperty('--f', f);
+  updSlots();
+  while ((cin.scrollHeight > cin.clientHeight + 2 || cin.scrollWidth > cin.clientWidth + 2) && f > 0.45) { f -= 0.05; cin.style.setProperty('--f', f); }
+}
+function partText(p, v) {
+  if (v == null || v === '') return '';
+  if (p.t === 'n' || p.t === 'r') return fmtN(v);
+  return v;
+}
+function updSlots() {
+  const c = G.card;
+  c.s.forEach((p, i) => {
+    const el = $('#sl' + i); if (!el) return;
+    el.classList.toggle('act', i === G.part && !G.busy);
+    let txt;
+    if (i < G.part || G.res[i] != null) txt = partText(p, G.vals[i]);
+    else if (i === G.part) txt = (p.t === 'n' || p.t === 'r') ? (G.inp || '') : '';
+    else txt = '';
+    el.textContent = txt || ' ';
+    el.classList.toggle('good', G.res[i] === true); el.classList.toggle('bad', G.res[i] === false);
+  });
+  const dv = $('#dv'); if (dv) { const p = c.s[G.part]; dv.innerHTML = esc(G.inp) + (G.busy ? '' : '<span class="car"></span>') + (p.u ? `<span class="u">${esc(p.u)}</span>` : ''); }
+}
+const KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'del'];
+const BK = '<svg viewBox="0 0 24 24" width="70" height="70"><path fill="#2b1408" d="M22 3H7c-.7 0-1.2.3-1.6.9L0 12l5.4 8.1c.4.5.9.9 1.6.9h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.6L17.6 17 14 13.4 10.4 17 9 15.6 12.6 12 9 8.4 10.4 7 14 10.6 17.6 7 19 8.4 15.4 12z"/></svg>';
+const fsz = s => { const L = s.length; return L <= 4 ? 96 : L <= 8 ? 76 : L <= 16 ? 58 : L <= 34 ? 44 : L <= 60 ? 37 : L <= 90 ? 32 : 29; };
+function renderZone() {
+  const c = G.card, p = c.s[G.part]; let h = '';
+  if (p.t === 'n' || p.t === 'r') {
+    const lab = c.s.length > 1 ? (p.l || '').replace(/ :$/, '') : '';
+    h = `<div class="disp"><div><div class="dl">${esc(nb(lab))}</div><div class="dv" id="dv"></div></div></div>
+      <div class="keys">${KEYS.map(k => `<button class="btn" data-k="${k}"><span>${k === 'del' ? BK : k}</span></button>`).join('')}<button class="btn okk" data-k="ok"><span>OK</span></button></div>`;
+  } else if (p.t === 'o') {
+    const n = p.v.length, ends = p.d ? ['le plus grand', 'le plus petit'] : ['le plus petit', 'le plus grand'];
+    h = `<div class="ord sl"><div class="oend">${ends[0]}</div>${Array.from({ length: n }, (_, i) => `<button class="oslot" data-s="${i}"></button>`).join('')}<div class="oend">${ends[1]}</div></div>
+      <div class="ord tl">${p.v.map((v, i) => `<button class="btn" data-t="${i}"><span>${esc(v)}</span></button>`).join('')}</div>`;
+  } else {
+    let opts;
+    if (p.t === 'c') { G.order = shuffle(p.o.map((_, i) => i)); opts = G.order.map(i => ({ txt: p.o[i], v: i })); }
+    else opts = p.o.map((o, i) => ({ txt: o, v: i }));
+    const n = opts.length;
+    h = `<div class="ch n${n}">${opts.map(o => `<button class="btn" data-o="${o.v}"><span style="font-size:${p.t === 'm' ? 150 : fsz(o.txt)}px">${esc(nb(o.txt))}</span></button>`).join('')}</div>`;
+  }
+  h += `<button class="pass" data-k="pass"><span>Passer</span></button>`;
+  zone.innerHTML = h; updSlots();
+}
+zone.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (G.busy && b.dataset.k !== 'pass') { if (G.revealing && performance.now() - G.revAt > 900) endReveal(); return; }
+  if (G.st !== 'play' || G.busy) return;
+  const d = b.dataset;
+  if (d.k) key(d.k); else if (d.o != null) choose(+d.o, b); else if (d.t != null) tile(+d.t, b); else if (d.s != null) untile(+d.s);
+});
+cardEl.addEventListener('click', () => { if (G.revealing && performance.now() - G.revAt > 900) endReveal(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && G.st === 'play') { pause(); return; }
+  if (G.st !== 'play' || G.busy || !G.card) return;
+  const p = G.card.s[G.part]; if (p.t !== 'n' && p.t !== 'r') return;
+  if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === ',' || e.key === '.') key(','); else if (e.key === 'Backspace') key('del'); else if (e.key === 'Enter') key('ok');
+});
+function key(k) {
+  if (k === 'pass') { fail('pass'); return; }
+  if (k === 'ok') { if (G.inp && G.inp !== '0,') submitNum(); return; }
+  if (k === 'del') { G.inp = G.inp.slice(0, -1); snd('del'); }
+  else if (k === ',') { if (!G.inp.includes(',') && G.inp.length < 8) { G.inp += G.inp === '' ? '0,' : ','; snd('comma'); } }
+  else if (G.inp.length < 9) { G.inp += k; snd('key', +k); }
+  updSlots();
+}
+function submitNum() {
+  const p = G.card.s[G.part], v = G.inp; let ok;
+  if (p.t === 'n') ok = normN(v) === normN(p.a);
+  else {
+    const x = toNum(v); ok = x > toNum(p.lo) && x < toNum(p.hi);
+    if (ok && G.vals.some((w, i) => i < G.part && normN(w) === normN(v))) { G.inp = ''; cardEl.classList.remove('lose'); void cardEl.offsetWidth; cardEl.classList.add('lose'); snd('del'); updSlots(); return; }
+  }
+  G.vals[G.part] = v; partDone(ok);
+}
+function choose(i, b) {
+  const p = G.card.s[G.part];
+  const ok = p.t === 'c' ? i === 0 : p.t === 'm' ? p.o[i] === p.a : i === p.a;
+  G.vals[G.part] = p.o[i]; G.chosen = b; snd('tap'); partDone(ok);
+}
+function tile(i, b) {
+  const p = G.card.s[G.part]; if (G.ord.length >= p.v.length) return;
+  G.ord.push(i); b.classList.add('used'); snd('key', G.ord.length * 2);
+  const sl = zone.querySelector(`[data-s="${G.ord.length - 1}"]`); sl.textContent = p.v[i]; sl.classList.add('f');
+  if (G.ord.length === p.v.length) { const got = G.ord.map(k => p.v[k]); G.vals[G.part] = got.join(' ; '); partDone(got.join('|') === p.a.join('|')); }
+}
+function untile(s) {
+  const p = G.card.s[G.part]; if (s >= G.ord.length) return;
+  const removed = G.ord.splice(s); snd('del');
+  removed.forEach(k => zone.querySelector(`[data-t="${k}"]`).classList.remove('used'));
+  zone.querySelectorAll('.oslot').forEach((el, i) => { if (i >= G.ord.length) { el.textContent = ''; el.classList.remove('f'); } });
+}
+function partDone(ok) {
+  G.res[G.part] = ok;
+  if (!ok) { fail('wrong'); return; }
+  if (G.part < G.card.s.length - 1) { G.part++; G.inp = ''; snd('step'); renderZone(); return; }
+  success();
+}
+function success() {
+  G.busy = true; G.ok++; G.streak++; G.gauge = Math.min(100, G.gauge + BOOST);
+  $('#okEl').textContent = G.ok; updSlots();
+  if (G.chosen) G.chosen.classList.add('good');
+  snd('win'); if (G.streak % 5 === 0) snd('streak');
+  cardEl.classList.remove('win'); void cardEl.offsetWidth; cardEl.classList.add('win');
+  const pr = $('#praise'); pr.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  pr.animate([{ opacity: 0, transform: 'scale(.4) rotate(-6deg)' }, { opacity: 1, transform: 'scale(1.08) rotate(2deg)', offset: 0.35 }, { opacity: 0, transform: 'translateY(-90px) scale(1)' }], { duration: 950, easing: 'ease-out' });
+  confetti();
+  const pl = $('#plus'); pl.style.top = (110 + 842 * (1 - G.gauge / 100)) + 'px';
+  pl.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.4)', offset: 0.3 }, { opacity: 0, transform: 'translateY(-60px)' }], { duration: 900 });
+  G.chosen = null;
+  setTimeout(nextCard, fast(950));
+}
+function confetti() {
+  const fx = $('#fx');
+  for (let i = 0; i < 34; i++) {
+    const e = document.createElement('i'); const x0 = 700 + Math.random() * 1000, y0 = 330 + Math.random() * 220;
+    e.style.left = x0 + 'px'; e.style.top = y0 + 'px'; e.style.transform = `rotate(${Math.random() * 360}deg)`; fx.appendChild(e);
+    const tx = 150 - x0 + (Math.random() * 60 - 30), ty = (110 + 842 * (1 - G.gauge / 100)) - y0;
+    e.animate([{ transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 }, { transform: `translate(${tx * 0.5}px,${ty * 0.5 - 160}px) rotate(400deg) scale(1.2)`, opacity: 1, offset: 0.5 }, { transform: `translate(${tx}px,${ty}px) rotate(800deg) scale(.4)`, opacity: 0.2 }], { duration: 800 + Math.random() * 400, easing: 'ease-in' }).onfinish = () => e.remove();
+  }
+}
+function answerText() {
+  const c = G.card;
+  return c.s.map(p => {
+    let a;
+    if (p.t === 'n') a = fmtN(p.a) + (p.u ? ' ' + p.u : '');
+    else if (p.t === 'r') { const lo = toNum(p.lo), hi = toNum(p.hi), ks = c.s.length > 1 ? [0.2, 0.5, 0.8] : [0.5]; a = 'par exemple ' + ks.map(k => fmtN((lo + (hi - lo) * k).toFixed(4).replace(/\.?0+$/, ''))).join(' ; '); if (c.s.length > 1) a = fmtN((lo + (hi - lo) * [0.2, 0.5, 0.8][c.s.indexOf(p)]).toFixed(4).replace(/\.?0+$/, '')); }
+    else if (p.t === 'c') a = p.o[0];
+    else if (p.t === 'm') a = c.p.replace('___', p.a);
+    else if (p.t === 'o') a = p.a.join(' ; ');
+    else a = p.o[p.a];
+    return (c.s.length > 1 ? (p.l || '') + ' ' : '') + a;
+  });
+}
+function fail(kind) {
+  G.busy = true; G.streak = 0; G.revealing = true; G.revAt = performance.now();
+  snd(kind === 'pass' ? 'pass' : 'lose');
+  cardEl.classList.remove('lose'); void cardEl.offsetWidth; cardEl.classList.add('lose');
+  if (G.chosen) G.chosen.classList.add('bad'); G.chosen = null;
+  const p = G.card.s[G.part];
+  if (p.t === 'c') zone.querySelectorAll('[data-o="0"]').forEach(b => b.classList.add('good'));
+  else if (p.t === 'x' || p.t === 'b') zone.querySelectorAll(`[data-o="${p.a}"]`).forEach(b => b.classList.add('good'));
+  else if (p.t === 'm') zone.querySelectorAll(`[data-o="${p.o.indexOf(p.a)}"]`).forEach(b => b.classList.add('good'));
+  updSlots();
+  const lines_ = answerText(), tot = lines_.join(' ').length;
+  rev.style.setProperty('--rs', (tot <= 12 ? 130 : tot <= 30 ? 96 : tot <= 60 ? 70 : tot <= 100 ? 54 : 44) + 'px');
+  rev.innerHTML = `<div class="rh">${kind === 'pass' ? 'On passe !' : 'Presque !'} La bonne réponse :</div><div class="ra">${lines_.map(l => esc(nb(l))).join('<br>')}</div>`;
+  rev.classList.add('on');
+  clearTimeout(G.revT); G.revT = setTimeout(endReveal, fast(3600));
+}
+function endReveal() { if (!G.revealing) return; G.revealing = false; clearTimeout(G.revT); if (G.st === 'play') nextCard(); }
+
+/* ---------------- main loop ---------------- */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (G.st === 'play') {
+    G.t += dt;
+    const lvl = Math.floor(G.t / LVL);
+    if (lvl !== G.lvl) { G.lvl = lvl; levelUp(); }
+    if (!TEST) G.gauge -= BASE * Math.pow(GROW, G.lvl) * dt;
+    const s = Math.floor(G.t);
+    if (s !== G.lastSec) {
+      G.lastSec = s; const minute = s > 0 && s % 60 === 0; setReels(s, minute); snd(minute ? 'minute' : 'tick');
+      if (G.rec > 0 && !G.recBeaten && s > G.rec) { G.recBeaten = true; banner('Nouveau record !', 'Continuez !'); jackpotFx(); setReels(s, true); snd('jackpot'); }
+    }
+    if (G.gauge < 25) {
+      if (!G.lowWarned) { G.lowWarned = true; snd('siren'); G.nextBeat = now + 1300; }
+      if (now >= G.nextBeat) { snd('heart'); G.nextBeat = now + (G.gauge < 10 ? 560 : 1050); }
+    } else if (G.gauge > 35) G.lowWarned = false;
+    if (G.gauge <= 0) { G.gauge = 0; gameOver(); }
+  }
+  G.disp += (G.gauge - G.disp) * Math.min(1, dt * 7);
+  liq.style.height = Math.max(0, G.disp) + '%';
+  const cls = G.st === 'menu' ? '' : G.disp < 10 ? 'crit' : G.disp < 25 ? 'low' : G.disp < 50 ? 'mid' : '';
+  if (cls !== G.gcls) { stage.classList.remove('crit', 'low', 'mid'); if (cls) stage.classList.add(cls); G.gcls = cls; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function banner(a, b) {
+  const el = $('#banner'); el.querySelector('.b1').textContent = a; el.querySelector('.b2').textContent = b;
+  el.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.2 }, { opacity: 1, transform: 'scale(1)', offset: 0.75 }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 2000, easing: 'ease-out' });
+}
+function levelUp() { $('#spdEl').textContent = G.lvl + 1; banner('Ça accélère !', 'Vitesse ' + (G.lvl + 1)); snd('level'); }
+
+/* ---------------- flow ---------------- */
+function showOv(id) { document.querySelectorAll('.ov').forEach(o => o.classList.toggle('on', o.id === id)); }
+function start() {
+  audioInit(); clearTimeout(G.cto); clearTimeout(G.revT);
+  Object.assign(G, { gauge: 100, disp: 100, t: 0, lvl: 0, ok: 0, streak: 0, recBeaten: false, lowWarned: false, lastSec: -1, busy: true, revealing: false, deck: shuffle(CARDS.slice()), di: 0, st: 'count' });
+  $('#okEl').textContent = '0'; $('#spdEl').textContent = '1'; showOv(null);
+  ins.style.display = 'none'; pro.style.display = ''; cin.style.setProperty('--ps', '130px'); cin.style.setProperty('--f', 1); pro.textContent = 'Prêts ?'; lines.innerHTML = ''; zone.innerHTML = ''; rev.classList.remove('on');
+  pullLever(); snd('lever'); setReels(0, true);
+  const cnt = $('#cnt'), b = cnt.querySelector('b'); let n = 3;
+  const show = x => { b.textContent = x; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; cnt.classList.add('on'); };
+  const step = () => {
+    if (G.st !== 'count') return;
+    if (n > 0) { show(n); snd('cnt'); n--; G.cto = setTimeout(step, fast(850)); }
+    else { show('Allez !'); snd('go'); G.cto = setTimeout(() => { cnt.classList.remove('on'); G.st = 'play'; last = performance.now(); nextCard(); }, fast(700)); }
+  };
+  G.cto = setTimeout(step, fast(900));
+}
+function pause() { if (G.st !== 'play') return; G.st = 'pause'; showOv('pauseOv'); }
+function resume() { if (G.st !== 'pause') return; audioInit(); showOv(null); last = performance.now(); G.st = 'play'; }
+function toMenu() { clearTimeout(G.cto); clearTimeout(G.revT); G.revealing = false; G.st = 'menu'; G.gauge = 100; $('#cnt').classList.remove('on'); showRec(); showOv('menu'); }
+function gameOver() {
+  G.st = 'over'; G.busy = true; clearTimeout(G.revT); G.revealing = false;
+  const s = Math.floor(G.t), best = s > G.rec;
+  if (best) { G.rec = s; try { localStorage.setItem('grandeJauge.m1.record', String(s)); } catch (e) {} }
+  $('#ovTime').textContent = fmtDur(s);
+  $('#ovRec').textContent = best ? 'Nouveau record !' : 'Record à battre : ' + fmtDur(G.rec);
+  $('#ovOk').textContent = 'Bonnes réponses : ' + G.ok;
+  showRec(); setReels(s, true); snd('over');
+  setTimeout(() => { if (G.st === 'over') { showOv('overOv'); if (best) { jackpotFx(); snd('jackpot'); } } }, fast(1800));
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+$('#bPlay').onclick = start; $('#bAgain').onclick = start; $('#bMenu').onclick = toMenu; $('#bQuit').onclick = toMenu;
+$('#bResume').onclick = resume; $('#bPause').onclick = () => { audioInit(); pause(); };
+$('#bSound').onclick = () => { audioInit(); A.on = !A.on; $('#bSound').style.opacity = A.on ? 1 : 0.45; if (A.on) snd('tap'); };
+$('#bFull').onclick = () => { audioInit(); try { const d = document.documentElement; const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+$('#bClear').onclick = () => { $('#clearAsk').style.display = 'flex'; };
+$('#bClearNo').onclick = () => { $('#clearAsk').style.display = 'none'; };
+$('#bClearYes').onclick = () => { G.rec = 0; try { localStorage.removeItem('grandeJauge.m1.record'); } catch (e) {} showRec(); $('#clearAsk').style.display = 'none'; };
+window.__jauge = { G, CARDS, normN, toNum, start, nextCard };
+}
+</script>
+</body>
+</html>
